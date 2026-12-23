@@ -18,9 +18,37 @@ button.primary{color:white;background:#09645e;border-color:#09645e}.muted{color:
 #sound{font-size:1rem;margin-top:10px}svg text{font-family:Arial,sans-serif;font-size:18px;fill:#173343}
 @media(max-width:460px){main{padding-top:12px}nav b{font-size:.96rem}h1{font-size:1.48em}#answers button{padding:.6em}nav{gap:6px}.tools{gap:6px}.tools button{padding:9px}.tag{margin-top:18px}}
 .cue{color:#923418;font-size:.93em;font-weight:650;text-align:center;margin:.35em 0 .65em}.tools #read{background:#09645e;color:white}.tools #read[aria-pressed=true]{background:#87351b}#picture svg{max-height:230px}#picture:empty{display:none}
+
+[hidden]{display:none!important}
+#status:not(:empty),#readStatus:not(:empty){font-size:.92rem;margin:12px 0;background:#fff2ce;padding:10px 14px;border-radius:10px}
+#story{margin:0 0 .6em}#menu small,.entry small,.skill small{display:block;color:#176660;font-size:.88rem;font-weight:550;margin-top:4px}
+.resume{width:100%;text-align:left;background:#e4f2ea;border-color:#78a99a;color:#174f4e;font-size:1em}
+.resume span{float:right;font-weight:500}.footnote,.sub,#source{font-size:.93rem;color:#465e67}
+.moods,.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.moods button{font-size:1rem;text-align:left}
+.moods [aria-pressed=true],#flag[aria-pressed=true],.ranges [aria-pressed=true]{background:#09645e;color:#fff}
+.family{font-size:1.03rem;line-height:1.5;padding-bottom:42px}
+.family h2{margin-top:26px}.family h1{font-size:2rem;margin-bottom:6px}
+.family button{font-size:.94rem}.family summary{font-weight:600;cursor:pointer}.family details{border-bottom:1px solid #cad7d3;padding:13px 0}
+.family details[open]>summary{margin-bottom:12px}
+#transfer{background:white;border:1px solid #cdd9d5;padding:14px 18px;border-radius:12px;margin-bottom:18px}
+#transfer p{font-size:.94rem;margin:10px 0}
+#writeBox{border-top:1px solid #d2dedb;padding:10px 0}
+.ranges{margin:16px 0}.metrics{margin:16px 0 8px}
+.metrics div{background:#e3efe9;border-radius:12px;padding:12px 16px}
+.metrics div:first-child{background:#155953;color:white}
+.metrics span{display:block;font-size:.93rem}.metrics strong{font-size:1.55rem;font-weight:650}
+.supports,.part,.callout{padding:12px 0}.callout{background:#fff0cb;padding:14px 18px;border-radius:12px;margin-bottom:14px}
+.family aside{background:#fffefa;border-radius:14px;padding:14px 18px;border:1px solid #cdd9d5}.family aside p{margin:8px 0}
+.family aside .tag{margin:0 0 8px;font-size:.8rem}.family aside details{border:none;padding:4px 0}
+.skill summary{display:grid;grid-template-columns:1fr 80px 78px;align-items:center;gap:12px}
+.skill summary>span:first-child::before{content:'› ';color:#086b62}.skill[open] summary>span:first-child::before{content:'⌄ '}
+.scale{display:flex;gap:4px}.scale i{height:8px;flex:1;border-radius:3px;background:#d7e0db}.scale i.filled{background:#0f766e}
+.result{font-size:.86rem;text-align:right}.entry .part{padding-left:12px;border-left:3px solid #99bcb5;margin:8px 0;background:white}.flag{color:#914114}
+@media(max-width:510px){.skill summary{grid-template-columns:1fr 55px 65px;gap:5px}nav button{padding:8px 9px}nav .row{gap:5px}.metrics div{padding:12px}.resume span{float:none;display:block}.family h1{font-size:1.7rem}}
 </style>
-<main><nav><b><svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#086a63"/><path d="M8 18H28M18 8V28" stroke="white" stroke-width="4"/><circle cx="25" cy="11" r="4" fill="#ffc55c"/></svg>Math Lab</b><div class="row"><button id="size" aria-label="Larger text" aria-pressed="false">A+</button><button id="home">Topics</button></div></nav>
-<section id="screen"></section><div role="status" id="sound"></div></main>
+<main><nav><b><svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#086a63"/><path d="M8 18H28M18 8V28" stroke="white" stroke-width="4"/><circle cx="25" cy="11" r="4" fill="#ffc55c"/></svg>Math Lab</b><div class="row"><button id="size" aria-label="Larger text" aria-pressed="false">A+</button><button id="home">Topics</button><button id="family">Family</button></div></nav>
+<div id="status" role="status"></div><section id="screen"></section><div role="status" id="sound"></div></main>
 <script>
 const $=id=>document.getElementById(id);
 const topics=[
@@ -139,7 +167,7 @@ if($('note').textContent)return q[6];
 return hints[topic][step]}
 function read(){
 if(speaking){quiet();return}
-shown=true;paint();let a=explanation().replaceAll('−',' negative ').replaceAll('+',' plus ').replaceAll('ft²',' square feet ').replaceAll('in²',' square inches ').replaceAll('½',' and one half ').replaceAll('÷',' divided by ').replaceAll('×',' times ').replaceAll('=',' equals ');
+mark('listen');shown=true;paint();let a=explanation().replaceAll('−',' negative ').replaceAll('+',' plus ').replaceAll('ft²',' square feet ').replaceAll('in²',' square inches ').replaceAll('½',' and one half ').replaceAll('÷',' divided by ').replaceAll('×',' times ').replaceAll('=',' equals ');
 const fallback=()=>{$('sound').textContent='Audio unavailable. '+explanation()};
 if(!synth||typeof SpeechSynthesisUtterance=='undefined')return fallback();
 let vs=synth.getVoices().filter(x=>x.localService&&/^en[-_]/i.test(x.lang));let v=vs.find(x=>/Samantha/i.test(x.name))||vs.find(x=>x.default)||vs.find(x=>/en[-_]US/i.test(x.lang))||vs[0];
@@ -152,15 +180,274 @@ if(synth)synth.getVoices();
 window.addEventListener('pagehide',quiet);
 function show(html){quiet();screenBox.innerHTML=html;screenBox.querySelector('h1').focus()}
 function on(id,fn){$(id).onclick=fn}
-function menu(){show('<div class="tag">Winter practice</div><h1 tabindex="-1">Pick a story.</h1><p>One question at a time. Take a break whenever you want.</p><div id="menu">'+topics.map((t,i)=>'<button id="t'+i+'">'+icon(i)+'<div>'+t[0]+'<span>'+t[1]+'</span></div></button>').join('')+'</div><p class="muted">Read at your own pace. Tap ▶ for a picture with a spoken explanation. Choose Show picture for a silent hint.</p>');topics.forEach((_,i)=>on('t'+i,()=>{topic=i;step=0;start()}))}
-function start(){solved=short=shown=false;let t=topics[topic];if(step>=t[4].length){show('<div class="tag">Your turn</div><h1 tabindex="-1">You’re the coach.</h1><div id="activity" class="card"><h2>'+t[2]+'</h2><p>Ask someone, or make up your own question.</p><div id="picture"></div></div><div class="row"><button id="read" class="primary" aria-pressed="false">▶  Listen to explanation</button><button id="pic">Show picture</button><button id="end" class="primary">Done for now</button></div>');on('end',menu);on('read',read);on('pic',flip);return}
-show('<div class="tag">Story '+(topic+1)+' &nbsp; / &nbsp; Part '+(step+1)+' of 3</div><h1 tabindex="-1">'+t[0]+'</h1><div class="row tools"><button id="read" class="primary" aria-pressed="false">▶  Listen to explanation</button><button id="words">Say it another way</button><button id="pic">Show picture</button></div><div class="card" id="activity"><div id="story"></div><div id="picture"></div><h2 id="ask"></h2><div class="row" id="answers"></div><div id="note" role="status"></div></div><div class="row"><button id="next" class="primary" hidden>Next</button><button class="small" id="rest">Take a break</button></div>');
-let q=t[4][step];function words(){quiet();$('story').innerHTML='<p>'+q[short?2:0]+'</p>';$('ask').textContent=q[short?3:1];$('words').textContent=short?'Original words':'Say it another way'}
-function picture(){flip()}
-$('note').textContent='';words();if([2,3,8].includes(topic))picture();
-$('answers').innerHTML=q[4].map((a,i)=>'<button id="a'+i+'">'+a+'</button>').join('');
-q[4].forEach((a,i)=>on('a'+i,()=>{quiet();if(solved)return;solved=i===q[5];$('note').textContent=q[solved?7:6];if(!solved){if(!shown)picture();return}
-$('note').className='yes';$('answers').innerHTML='<strong>'+a+'</strong>';$('next').hidden=false;$('next').textContent=step===2?'Your turn':'Next';$('next').focus()}));
-on('read',read);on('words',()=>{short=!short;words()});on('pic',picture);on('next',()=>{step++;start()});on('rest',function pause(){quiet();$('activity').hidden=true;$('next').hidden=true;document.querySelector('.tools').hidden=true;document.querySelector('.tools').style.display='none';$('rest').textContent='Come back to this question';on('rest',()=>{ $('activity').hidden=false;$('next').hidden=!solved;document.querySelector('.tools').hidden=false;document.querySelector('.tools').style.display='flex';$('rest').textContent='Take a break';$('rest').onclick=pause })})}
-on('home',menu);on('size',()=>{let big=document.body.classList.toggle('big');$('size').textContent=big?'A−':'A+';$('size').setAttribute('aria-pressed',String(big))});menu()
+
+const standards=['6.NS.5 · 6.NS.7','6.RP.3c','6.G.1','6.G.4','6.NS.1','6.RP.2 · 6.RP.3b','6.RP.3c','6.G.2','6.G.3 · 6.NS.8'];
+const moves=['Mark zero first. Compare a position with the distance back to zero.','Separate the amount saved from the price paid.','Fit two equal triangles into a rectangle.','Point to just the faces that need covering.','Count how many equal portions fit in the whole.','Compare the same unit in both deals.','Build the original price from equal shares.','Count the cubes, then convert to cubic feet.','Follow one coordinate at a time.'];
+const follow=['A fish is 7 feet below the surface. What is its position? How far is it from the surface?','A $16 book is 25% off. How much do you save? How much do you pay?','Cut a 10 by 4 rectangle along its diagonal. What area does one triangle cover?','A tent has two 12-square-foot ends and two 20-square-foot slopes. How much fabric covers everything except the floor?','How many quarter-liter cups can you fill from 2 liters?','Which costs less per ball, 4 for $12 or 6 for $15?','A 25% discount saves $8. What was the original price?','A box is 1 by 2 by ½ feet. What is its volume in cubic feet?','How far apart are (−3, 2) and (4, 2)?'];
+const keys=['−7 ft and 7 ft','$4 saved and $12 paid','20 square units','64 square feet','8 cups','6 for $15 at $2.50 each','$32','1 cubic foot','7 units'];
+const feelings=['I figured it out','It makes more sense','Still thinking','I need a break'];
+const prefix='math-lab.practice.v1.', demo=location.hash==='#preview';
+const blank=()=>({answers:[],ms:0,listen:0,picture:0,words:0,ask:false,before:false});
+const uid=()=>crypto.randomUUID();
+let historyList=[],current=null,localOK=true,lastBeat=0,lastAction=0,paused=false,screen='home',report=null,range='all',watch=null,link=null,saveState='',readerStatus='',writing=false,dirty=false,readyLink=false;
+const validTime=n=>Number.isSafeInteger(n)&&n>0&&n<8640000000000000;
+const isCount=n=>Number.isSafeInteger(n)&&n>=0&&n<1e9;
+function valid(r){
+ return r && typeof r.id==='string'&&/^[a-f0-9-]{36}$/.test(r.id)&&validTime(r.at)&&validTime(r.updated)&&r.updated>=r.at&&Number.isInteger(r.t)&&r.t>=0&&r.t<topics.length&&Number.isInteger(r.mood)&&r.mood>=-1&&r.mood<4&&typeof r.done==='boolean'&&typeof r.closed==='boolean'&&Array.isArray(r.parts)&&r.parts.length===3&&r.parts.every((p,j)=>{
+ let q=topics[r.t][4][j];
+ return p&&Array.isArray(p.answers)&&p.answers.length<=500&&p.answers.every((n,i)=>Number.isInteger(n)&&n>=0&&n<q[4].length&&(i===p.answers.length-1||n!==q[5]))&&[p.ms,p.listen,p.picture,p.words].every(isCount)&&typeof p.ask==='boolean'&&typeof p.before==='boolean'
+ })&&r.done===r.parts.every((p,j)=>p.answers.includes(topics[r.t][4][j][5]))
+}
+const newest=(a,b)=>b.updated-a.updated;
+function loadRows(){
+ if(demo)return [];
+ const rows=[];
+ try{for(let i=0;i<localStorage.length;i++){
+ const k=localStorage.key(i);if(!k||!k.startsWith(prefix))continue;
+ try{let r=JSON.parse(localStorage.getItem(k));if(valid(r)&&k===prefix+r.id) rows.push(r);else localOK=false}catch{localOK=false}
+ }}catch{localOK=false}
+ return rows.sort(newest)
+}
+historyList=loadRows();
+function persist(){
+ if(!current||demo)return;
+ current.updated=Math.max(Date.now(),current.updated);
+ try{localStorage.setItem(prefix+current.id,JSON.stringify(current))}catch{localOK=false;notice()}
+ if(link)queueFile()
+}
+function notice(){
+ $('status').textContent=demo?'Preview only · Nothing saved':!localOK?'Browser storage unavailable or incomplete. Keep this tab open and download a copy in Family.':saveState||'';
+}
+function tick(action=false){
+ if(!current||paused||document.hidden||screen!=='story')return;
+ let n=performance.now(),delta=Math.max(0,Math.min(n,lastAction+75000)-lastBeat);
+ if(delta>0)current.parts[Math.min(step,2)].ms+=Math.round(delta);
+ lastBeat=n;if(action)lastAction=n
+}
+function resetClock(){lastAction=lastBeat=performance.now()}
+function flush(){if(current){tick();persist()}}
+function exitStory(){flush();current=null;paused=false;quiet()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(current&&!paused&&screen==='story'){let n=performance.now();current.parts[Math.min(step,2)].ms+=Math.round(Math.max(0,Math.min(n,lastAction+75000)-lastBeat));lastBeat=n;persist()}quiet()}else resetClock()});
+for(let e of ['pointerdown','keydown','wheel'])document.addEventListener(e,()=>tick(true),{passive:true});
+window.addEventListener('pagehide',flush);
+window.addEventListener('pageshow',resetClock);
+window.addEventListener('storage',e=>{if(!demo&&e.key?.startsWith(prefix)&&!current){historyList=loadRows();if(screen==='home')menu();else if(screen==='family'&&!report)family()}});
+setInterval(()=>{if(current&&!paused&&!document.hidden&&screen==='story'&&performance.now()-lastAction<82000)flush()},5000);
+function mark(k){
+ if(!current||step>=3||paused)return;
+ let p=current.parts[step];tick(true);
+ if(k==='ask')p.ask=!p.ask;else{p[k]++;if(!p.answers.length)p.before=true}
+ persist()
+}
+function menu(){
+ exitStory();screen='home';report=null;watch=null;readerStatus='';notice();
+ let unfinished=historyList.filter(r=>!r.done&&!r.closed).sort(newest);
+ let last=unfinished[0];
+ let next=last?last.parts.findIndex((p,i)=>!p.answers.includes(topics[last.t][4][i][5])):0;
+ show('<div class="tag">Winter practice</div><h1 tabindex="-1">Pick a story.</h1><p>One question at a time. Take a break whenever you want.</p>'+
+ (last?'<button class="resume" id="resume">Continue · '+topics[last.t][0]+' <span>Part '+(next+1)+' of 3 →</span></button>':'')+
+ '<div id="menu">'+topics.map((t,i)=>'<button id="t'+i+'">'+icon(i)+'<div>'+t[0]+'<span>'+t[1]+'</span>'+(unfinished.some(r=>r.t===i)?'<small>Continue →</small>':historyList.some(r=>r.t===i&&r.done)?'<small>✓ Practiced</small>':'')+'</div></button>').join('')+'</div><p class="muted">Read at your own pace. Tap ▶ for a picture with a spoken explanation. Choose Show picture for a silent hint.</p><div class="footnote">Progress saves in this browser. Use the same browser profile each time. Family can review it on this device.</div>');
+ topics.forEach((_,i)=>on('t'+i,()=>begin(i)));
+ if(last)on('resume',()=>begin(last.t))
+}
+function begin(i){
+ topic=i;screen='story';paused=false;
+ current=historyList.filter(r=>r.t===i&&!r.done&&!r.closed).sort(newest)[0];
+ if(!current){
+ let now=Date.now();current={id:uid(),at:now,updated:now,t:i,parts:[blank(),blank(),blank()],done:false,closed:false,mood:-1};historyList.unshift(current)
+ }
+ step=current.parts.findIndex((p,j)=>!p.answers.includes(topics[i][4][j][5]));
+ resetClock();persist();start()
+}
+function start(){
+ solved=short=shown=false;let t=topics[topic];
+ if(step>=3){
+ screen='reflect';persist();
+ show('<div class="tag">Story complete</div><h1 tabindex="-1">You’re the coach.</h1><div id="activity" class="card"><h2>'+t[2]+'</h2><p>Ask someone, or make up your own question.</p><div id="picture"></div><div class="row"><button id="read" class="primary" aria-pressed="false">▶ Listen to explanation</button><button id="pic">Show picture</button></div></div><h2>How did this feel?</h2><div class="moods">'+feelings.map((s,i)=>'<button id="m'+i+'" aria-pressed="false">'+s+'</button>').join('')+'</div><div class="row"><button id="end" class="primary">Done for now</button><span id="thanks" role="status"></span></div>');
+ feelings.forEach((s,i)=>on('m'+i,()=>{current.mood=i;persist();feelings.forEach((_,j)=>$('m'+j).setAttribute('aria-pressed',String(i===j)));$('thanks').textContent='Thanks for telling me.'}));
+ on('end',menu);on('read',read);on('pic',flip);return
+ }
+ let q=t[4][step],p=current.parts[step];
+ show('<div class="tag">Story '+(topic+1)+' &nbsp; / &nbsp; Part '+(step+1)+' of 3</div><h1 tabindex="-1">'+t[0]+'</h1><div class="row tools"><button id="read" class="primary" aria-pressed="false">▶ Listen to explanation</button><button id="words">Say it another way</button><button id="pic">Show picture</button></div><div class="card" id="activity"><div id="story"></div><div id="picture"></div><h2 id="ask"></h2><div class="row" id="answers"></div><div id="note" role="status"></div></div><div class="row"><button id="next" class="primary" hidden>Next</button><button class="small" id="rest">Take a break</button><button class="small" id="flag">I have a question</button></div>');
+ function words(){quiet();$('story').textContent=q[short?2:0];$('ask').textContent=q[short?3:1];$('words').textContent=short?'Original words':'Say it another way'}
+ function flag(){ $('flag').textContent=p.ask?'✓ Saved to discuss':'I have a question';$('flag').setAttribute('aria-pressed',String(p.ask)) }
+ flag();words();if([2,3,8].includes(topic)||p.answers.length)flip();
+ if(p.answers.length)$('note').textContent=q[6];
+ $('answers').innerHTML=q[4].map((a,i)=>'<button id="a'+i+'">'+a+'</button>').join('');
+ q[4].forEach((a,i)=>on('a'+i,()=>{
+ if(!current||paused||solved)return;quiet();tick(true);solved=i===q[5];if(p.answers.length<499||solved)p.answers.push(i);
+ if(solved&&step===2)current.done=true;
+ persist();$('note').textContent=q[solved?7:6];
+ if(!solved){if(!shown)flip();return}
+ $('note').className='yes';$('answers').innerHTML='<strong>'+a+'</strong>';$('next').hidden=false;$('next').textContent=step===2?'Your turn':'Next';$('next').focus()
+ }));
+ on('flag',()=>{mark('ask');flag()});on('read',read);on('words',()=>{short=!short;if(short)mark('words');words()});on('pic',()=>{if(!shown)mark('picture');flip()});
+ on('next',()=>{if(!solved||paused)return;flush();step++;resetClock();start()});
+ on('rest',()=>{quiet();if(!paused)flush();paused=!paused;resetClock();$('activity').hidden=paused;$('next').hidden=paused||!solved;document.querySelector('.tools').hidden=paused;$('flag').hidden=paused;$('rest').textContent=paused?'Come back to this question':'Take a break';$('status').textContent=paused?'Paused · Your place is saved in this tab.':'';if(!paused)notice()})
+}
+
+function duration(ms){let s=Math.round(ms/1000);return s<60?s+'s':Math.floor(s/60)+'m '+s%60+'s'}
+const dateText=d=>new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const total=(a,k)=>a.reduce((s,p)=>s+p[k],0);
+function facts(rows){
+ let all=rows.flatMap(r=>r.parts.map((p,j)=>({...p,j,r,correct:topics[r.t][4][j][5]})));
+ let tried=all.filter(p=>p.answers.length);
+ let first=tried.filter(p=>p.answers[0]===p.correct);
+ let later=tried.filter(p=>p.answers.length>1&&p.answers.includes(p.correct));
+ return {all,tried,first,later,ms:total(all,'ms'),done:rows.filter(r=>r.done).length}
+}
+function when(r){return dateText(r.at)+' · '+new Date(r.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}
+function describe(p){
+ if(!p.answers.length)return 'Not answered';
+ if(p.answers[0]===p.correct)return 'First try';
+ return p.answers.includes(p.correct)?'After retry':'Still open'
+}
+function partInfo(p){
+ let q=topics[p.r.t][4][p.j],help=[p.listen?'Audio requests '+p.listen:'',p.picture?'Pictures '+p.picture:'',p.words?'Rephrases '+p.words:''].filter(Boolean);
+ return '<div class="part"><b>'+(p.j+1)+'. '+q[1]+'</b>'+(p.ask?' <span class="flag">Discuss</span>':'')+'<div>'+describe(p)+' · '+duration(p.ms)+'</div><div class="sub">'+(p.answers.length?'Responses · '+p.answers.slice(0,12).map(n=>q[4][n]).join(' → ')+(p.answers.length>12?' … '+p.answers.length+' tries':''):'')+'</div><div class="sub">'+help.join(' · ')+(p.before?' · Help before first response':'')+'</div></div>'
+}
+function review(rows){
+ let a=facts(rows);
+ let flags=a.all.filter(p=>p.ask);
+ let latest=topics.map((_,i)=>rows.find(r=>r.t===i));
+ let priority=latest.filter(Boolean).filter(r=>facts([r]).all.some(p=>p.ask)).sort(newest)[0]||latest.filter(Boolean).filter(r=>!r.done||facts([r]).later.length).sort(newest)[0]||latest.filter(Boolean).sort(newest).pop();
+ let cards=[['Active time',duration(a.ms)],['Stories finished',a.done+' / '+rows.length],['First try',a.first.length+' / '+a.tried.length],['After retry',a.later.length]];
+ $('stats').innerHTML='<div class="metrics">'+cards.map(([k,v])=>'<div><span>'+k+'</span><strong>'+v+'</strong></div>').join('')+'</div>'+
+ '<p class="sub">'+a.tried.length+(a.tried.length===1?' question':' questions')+' attempted · '+(a.tried.length-a.first.length-a.later.length)+' still open · '+a.first.filter(p=>p.before).length+' first-try successes with help requested beforehand</p>'+
+ '<div class="supports"><b>Support requests</b><br>Audio '+total(a.all,'listen')+' &nbsp; · &nbsp; Pictures '+total(a.all,'picture')+' &nbsp; · &nbsp; Rephrases '+total(a.all,'words')+'</div>'+
+ (flags.length?'<div class="callout"><b>Questions to discuss</b>'+flags.map(p=>'<div>'+dateText(p.r.at)+' · '+topics[p.r.t][0]+' · Part '+(p.j+1)+'</div>').join('')+'</div>':'')+
+ (priority?'<aside><div class="tag">Try together · '+topics[priority.t][0]+'</div><b>'+moves[priority.t]+'</b><p>'+follow[priority.t]+'</p><details><summary>Parent answer</summary>'+keys[priority.t]+'</details></aside>':'<p class="card">No practice in this period. Pick a story in Topics, or open a progress file from another device.</p>')+
+ '<h2>Story progress</h2><p class="sub">Latest run in this period. Each segment represents one solved question.</p>'+
+ topics.map((t,i)=>{
+ let rs=rows.filter(r=>r.t===i),last=rs[0],z=facts(last?[last]:[]),previous=last&&rs.find(r=>r.done&&last.at-r.at>=86400000);
+ let check=previous&&last.done?' · Repeat after 24+ hours · '+facts([previous]).first.length+' → '+z.first.length+' first try':'';
+ return '<details class="skill"><summary><span>'+t[0]+'<small>'+standards[i]+'</small></span><span class="scale" aria-hidden="true">'+z.all.concat([{}, {}, {}]).slice(0,3).map(p=>'<i class="'+(p.answers?.includes(p.correct)?'filled':'')+'"></i>').join('')+'</span><span class="result">'+(last?(last.done?'Finished':(z.first.length+z.later.length)+' of 3'):'Untried')+'</span></summary><p>'+moves[i]+'</p><div class="sub">'+(last?rs.length+' run(s) · '+z.first.length+' first try · '+z.later.length+' after retry'+check:'No run in this period.')+'</div><p>'+follow[i]+'</p><div class="sub">Parent answer · '+keys[i]+'</div></details>'
+ }).join('')+
+ '<h2>Practice history</h2>'+rows.map(r=>{
+ let f=facts([r]);return '<details class="entry"><summary><b>'+topics[r.t][0]+'</b> · '+duration(f.ms)+'<small>'+when(r)+' · '+(r.done?'Finished':'In progress')+(r.mood>=0?' · “'+feelings[r.mood]+'”':'')+'</small></summary>'+f.all.map(partInfo).join('')+'</details>'}).join('')+
+ '<details class="about"><summary>How to read this report</summary><p>One run covers one story, including any breaks and returns. Dates use the start time on this device’s calendar. Active time is an estimate. It excludes breaks, hidden tabs, and time beyond 75 seconds of inactivity.</p><p>Each question counts once per run. First try means correct on the first response, including with support. After retry means corrected after an earlier miss. Unanswered parts stay out of the denominator. Audio counts button requests, even if speech was unavailable. Automatically shown pictures do not count as requests.</p><p>These nine stories sample selected standards. Repeating the same question does not establish mastery. Show the follow-up question in writing and let the learner respond out loud.</p></details>'
+}
+function refreshDashboard(){
+ if(screen!=='family')return;
+ const now=new Date();now.setHours(0,0,0,0);if(range==='week')now.setDate(now.getDate()-6);
+ let rows=(report||historyList).filter(r=>range==='all'||r.at>=now.getTime()).sort(newest);
+ review(rows);$('source').textContent=report?'Progress file · Read only':'This browser · Local records';
+ $('readStatus').textContent=readerStatus;
+ $('backLocal').hidden=!report;
+ $('writeBox').hidden=!!report||demo;
+ for(let k of ['today','week','all'])$('r'+k).setAttribute('aria-pressed',String(k===range))
+}
+function family(){
+ exitStory();screen='family';range='all';notice();
+ show('<div class="family"><div class="tag">Family review</div><h1 tabindex="-1">Learning progress</h1><div id="source"></div><div class="row ranges"><button id="rtoday">Today</button><button id="rweek">7 days</button><button id="rall">All time</button></div>'+
+ '<details id="transfer"><summary>Review on another computer</summary><p>Keep the file private. It includes response history and dates. Anyone with access to this browser profile or the file can view the report.</p><div id="writeBox"><b>On the practice computer</b><p>Download a copy after practice, or link a new file in a private folder shared with the reviewing computer. Only this browser should write to it.</p><div class="row"><button id="download">Download progress</button><button id="linkFile">Link a new file</button><button id="relink" hidden>Reconnect file</button><button id="unlink" hidden>Disconnect</button></div><p class="sub" id="writerState"></p></div>'+
+ '<b>On the reviewing computer</b><p>Open that file here. A linked file refreshes while this view is open. For a downloaded copy, open a newer copy after each practice.</p><div class="row"><button class="primary" id="openFile">Open progress file</button><button id="once">Open snapshot</button><input hidden type="file" id="file" accept=".json,application/json"></div><p class="sub">Use desktop Chrome or Edge for linked files. This page does not upload your file to GitHub. Browser storage can be cleared. Keep backups.</p></details>'+
+ '<div id="readStatus" role="status"></div><button class="small" id="backLocal" hidden>Return to this browser</button><div id="stats"></div></div>');
+ for(let k of ['today','week','all'])on('r'+k,()=>{range=k;refreshDashboard()});
+ on('download',download);on('linkFile',connect);on('relink',reconnect);on('unlink',disconnect);on('openFile',openWatch);on('once',()=>$('file').click());$('file').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(f)await readSnapshot(f,null)};
+ on('backLocal',()=>{watch=null;report=null;readerStatus='';refreshDashboard();writeNotice()});
+ $('openFile').hidden=!window.showOpenFilePicker;$('linkFile').hidden=!window.showSaveFilePicker;
+ if(!historyList.length||report)$('transfer').open=true;
+ refreshDashboard();writeNotice()
+}
+
+const fileOpts={types:[{description:'Math Lab progress',accept:{'application/json':['.json']}}]};
+function snapshot(){return JSON.stringify({format:'math-lab-v1',saved:Date.now(),runs:historyList})}
+function parseData(s){
+ if(s.length>12000000)throw Error();
+ let d=JSON.parse(s);
+ if(!d||d.format!=='math-lab-v1'||!validTime(d.saved)||!Array.isArray(d.runs)||d.runs.length>6000||!d.runs.every(valid)||new Set(d.runs.map(r=>r.id)).size!==d.runs.length)throw Error();
+ return d
+}
+function download(){
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([snapshot()],{type:'application/json'}));a.download='math-lab-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+let lastFileStamp='',opening=false;
+async function readSnapshot(f,handle,poll=false){
+ try{
+ if(f.size>12000000)throw Error();
+ let stamp=f.lastModified+'-'+f.size;
+ if(poll&&stamp===lastFileStamp&&!readerStatus.startsWith('Update failed'))return;
+ let d=parseData(await f.text());
+ if(screen!=='family'||(poll&&watch!==handle))return;
+ watch=handle;lastFileStamp=stamp;report=d.runs;
+ readerStatus=(handle?'Watching file · ':'Snapshot · ')+'Saved '+new Date(d.saved).toLocaleString();
+ let open=[...document.querySelectorAll('#stats details[open]')].map(el=>el.querySelector('summary')?.textContent);
+ refreshDashboard();for(let el of document.querySelectorAll('#stats details'))if(open.includes(el.querySelector('summary')?.textContent))el.open=true
+ }catch{readerStatus=poll?'Update failed. Showing last valid data. Retrying…':'Cannot open this file. Choose a Math Lab progress JSON. Current report unchanged.';if($('readStatus'))$('readStatus').textContent=readerStatus}
+}
+async function openWatch(){
+ try{let [h]=await window.showOpenFilePicker(fileOpts);await readSnapshot(await h.getFile(),h)}
+ catch(e){if(e.name!=='AbortError')$('readStatus').textContent='Cannot link for reading. Use Open snapshot instead.'}
+}
+setInterval(async()=>{
+ if(screen!=='family'||!watch||document.hidden||opening)return;opening=true;
+ let h=watch;try{let f=await h.getFile();if(h===watch)await readSnapshot(f,h,true)}catch{if(h===watch&&$('readStatus'))$('readStatus').textContent='File unavailable. Showing last valid report. Reopen the file if it moved.'}finally{opening=false}
+},12000);
+function remember(action,value){
+ return new Promise((resolve,reject)=>{
+ let req=indexedDB.open('math-lab-family-v1',1);
+ req.onupgradeneeded=()=>req.result.createObjectStore('files');
+ req.onerror=()=>reject(req.error);
+ req.onsuccess=()=>{
+ let db=req.result,tx=db.transaction('files','readwrite'),table=tx.objectStore('files'),op;
+ try{op=action==='save'?table.put(value,'writer'):action==='delete'?table.delete('writer'):table.get('writer')}catch(err){db.close();reject(err);return}
+ tx.oncomplete=()=>{resolve(op.result);db.close()};tx.onabort=()=>{reject(tx.error);db.close()}
+ }
+ })
+}
+let pending=null,writerMessage='',volatileLink=false;
+function writeNotice(){
+ if(!$('writerState'))return;
+ $('linkFile').hidden=!window.showSaveFilePicker||!!link||!!pending;
+ $('unlink').hidden=!link&&!pending;$('relink').hidden=!pending;
+ $('writerState').textContent=writerMessage||(link?'Linked for automatic updates.':'One learner per browser profile. Download a snapshot to keep a separate copy.')
+}
+function warnLink(msg){writerMessage=msg;saveState=msg;writeNotice();notice()}
+async function connect(){
+ try{
+ let h=await window.showSaveFilePicker({...fileOpts,suggestedName:'math-lab-'+uid().slice(0,6)+'.json'});
+ if((await h.getFile()).size){$('writerState').textContent='Please choose a new, empty file. Existing data was left unchanged.';return}
+ link=h;pending=null;volatileLink=false;
+ try{await remember('save',h)}catch{volatileLink=true}
+ queueFile()
+ }catch(e){if(e.name!=='AbortError')warnLink('Could not link a file. Use Download progress instead.')}
+}
+async function reconnect(){
+ if(!pending)return;
+ try{if(await pending.requestPermission({mode:'readwrite'})!=='granted')throw Error();link=pending;pending=null;queueFile()}
+ catch{warnLink('File permission unavailable. Use Family to reconnect or download progress.')}
+}
+async function disconnect(){
+ link=null;pending=null;dirty=false;saveState='';writerMessage='Disconnected. Your existing progress file was kept.';writeNotice();notice();
+ try{await remember('delete')}catch{warnLink('Disconnected for this visit. Check Family again after reopening.')}
+}
+async function restore(){
+ if(demo||!window.showSaveFilePicker)return;
+ try{let h=await remember('get');if(!h||link||pending)return;
+ if(await h.queryPermission({mode:'readwrite'})==='granted'){link=h;writeNotice();if(historyList.length)queueFile()}
+ else{pending=h;warnLink('File updates paused. Choose Family → Reconnect file.')}
+ }catch{}
+}
+async function queueFile(){
+ dirty=true;if(writing||!link||demo)return;writing=true;
+ while(dirty&&link){
+ dirty=false;let dest=link;
+ try{
+ if(!localOK)throw Error();
+ let f=await dest.getFile();if(f.size>12000000)throw Error();
+ if(f.size){
+ let old=parseData(await f.text());let known=new Map(historyList.map(r=>[r.id,r]));
+ if(!old.runs.every(r=>known.has(r.id)&&known.get(r.id).updated>=r.updated))throw Error()
+ }
+ if(dest!==link)continue;
+ let out=await dest.createWritable();if(dest!==link){await out.abort();continue}
+ try{await out.write(snapshot());await out.close()}catch(err){try{await out.abort()}catch{}throw err}
+ if(dest===link){writerMessage='Progress file updated at '+new Date().toLocaleTimeString()+(volatileLink?' · Linked for this visit only.':'');saveState=volatileLink?'File linked for this visit only.':'';writeNotice();notice()}
+ }catch{if(dest===link){pending=link;link=null;warnLink('File updates paused. In Family, reconnect or disconnect and choose a new file. Keep a backup.')}}
+ }
+ writing=false
+}
+on('home',menu);on('family',family);on('size',()=>{let big=document.body.classList.toggle('big');$('size').textContent=big?'A−':'A+';$('size').setAttribute('aria-pressed',String(big))});if(location.hash==='#family')family();else menu();restore();
+window.addEventListener('hashchange',()=>{if(location.hash==='#family'&&!demo)family();else if((location.hash==='#preview')!==demo)location.reload();else if(!location.hash)menu()});
 </script></html>
