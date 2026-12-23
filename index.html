@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Math Lab · Winter</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#172f40;font:1.22rem/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}body.big{font-size:1.52rem}main{max-width:760px;margin:auto;padding:20px clamp(14px,4vw,36px) 44px}
+nav,.line,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{justify-content:space-between;padding-bottom:18px;border-bottom:1px solid #cdd7d3}nav b{display:flex;align-items:center;gap:9px;font-size:1.05rem}button{cursor:pointer;background:#fff;border:1.5px solid #a0b4b4;border-radius:12px;color:inherit;font:inherit;line-height:1.35;padding:.65em .94em;min-height:46px;font-weight:580}button:hover{background:#eff9f7;border-color:#087069}button:focus-visible{outline:4px solid #e89f33;outline-offset:3px}
+nav button,.tools button,.small{font-size:.96rem}h1,h2,p{margin:0 0 .64em}h1{font-size:1.7em;letter-spacing:-.025em;line-height:1.2}h2{font-size:1.22em;line-height:1.38}h1:focus,h2:focus{outline:none}
+.tag{font-size:.85rem;letter-spacing:.115em;color:#166761;font-weight:750;text-transform:uppercase;margin:24px 0 10px}
+#menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:24px}
+#menu button{display:grid;grid-template-columns:48px 1fr;align-items:center;gap:12px;text-align:left;min-height:94px;padding:14px}
+#menu span{display:block;font-size:.84rem;font-weight:500;color:#4a6669;margin-top:4px}
+#menu svg{width:48px}.card{background:#fffefa;border:1px solid #d7e0db;padding:clamp(16px,4vw,29px);border-radius:20px;margin:16px 0}
+.tools{gap:8px}.tools button{color:#125f59;background:transparent;border-color:#92b9b3}
+#story p{margin:0 0 8px}#ask{margin:.85em 0}#picture{max-width:440px;margin:10px auto}#picture svg{display:block;width:100%;height:auto}#answers button{min-width:90px;flex:auto}
+#note:not(:empty){border-left:4px solid #d59429;padding:.5em .7em;margin:16px 0;background:#fff4d9;border-radius:4px 10px 10px 4px}
+#note.yes:not(:empty){background:#e0f4e9;border-color:#057269}
+button.primary{color:white;background:#09645e;border-color:#09645e}.muted{color:#486367;font-size:.88em;margin:18px 0}
+#sound{font-size:1rem;margin-top:10px}svg text{font-family:Arial,sans-serif;font-size:18px;fill:#173343}
+@media(max-width:460px){main{padding-top:12px}nav b{font-size:.96rem}h1{font-size:1.48em}#answers button{padding:.6em}nav{gap:6px}.tools{gap:6px}.tools button{padding:9px}.tag{margin-top:18px}}
+.cue{color:#923418;font-size:.93em;font-weight:650;text-align:center;margin:.35em 0 .65em}.tools #read{background:#09645e;color:white}.tools #read[aria-pressed=true]{background:#87351b}#picture svg{max-height:230px}#picture:empty{display:none}
+</style>
+<main><nav><b><svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#086a63"/><path d="M8 18H28M18 8V28" stroke="white" stroke-width="4"/><circle cx="25" cy="11" r="4" fill="#ffc55c"/></svg>Math Lab</b><div class="row"><button id="size" aria-label="Larger text" aria-pressed="false">A+</button><button id="home">Topics</button></div></nav>
+<section id="screen"></section><div role="status" id="sound"></div></main>
+<script>
+const $=id=>document.getElementById(id);
+const topics=[
+['Below the surface','Position and distance','Where could −4 mean something good? Make up a story.','ocean',[
+['A diver is 4 feet below sea level.','What number shows her position?','Sea level is zero. She is 4 feet under it.','Which number marks her spot?',['+4 ft','−4 ft'],1,'Positive would put her above the water. Which way is below?','You used sea level as zero. Below it is negative.','sea'],
+['The diver is at −4 feet.','How far is she from sea level?','She is 4 feet below the surface.','How many feet up to the surface?',['4 ft','−4 ft'],0,'−4 tells us where she is. Count the steps back to zero.','You found a distance. The minus sign told us the direction.','sea'],
+['The diver is at −4 feet. A drone is at +4 feet.','Who is farther from sea level?','The diver is 4 feet below sea level. The drone is 4 feet above it.','Who is more steps from zero?',['Diver','Drone','Same distance'],2,'One is higher. Compare the lengths of the two trips to zero.','Both are 4 feet from zero. Opposite positions can have the same distance.','both']]],
+['At the ballpark','A discount and a price','Change the discount so you save exactly as much as you pay.','cap',[
+['A $20 cap is 25% off.','What does 25% describe?','The store takes away one quarter of the price.','Is that the money you save or the money you pay?',['Money you pay','Money you save'],1,'“Off” is the part the store takes away.','You spotted what “off” means. The price goes down by that part.','quarters'],
+['The cap costs $20 before the sale.','How much do you save at 25% off?','Split $20 into 4 equal parts. One part comes off.','How much is one part?',['$5','$15','$25'],0,'Four equal parts should add up to $20. Try counting by fives.','One of four equal parts is $5. That is your savings.','money'],
+['The cap was $20. You save $5.','How much do you pay?','Take $5 off the original $20.','How much is left to pay?',['$5','$25','$15'],2,'$5 stays in your pocket. The rest goes to the store.','You kept track of both amounts. $20 − $5 = $15.','money']]],
+['A team pennant','Triangle area','Can you cut a rectangle into two equal areas with a different line?','flag',[
+['A rectangular flag is 8 inches wide and 6 inches tall.','What is its area?','There are 6 rows with 8 square inches in each.','How many squares altogether?',['14 in²','48 in²'],1,'Adding gives a length. Try 6 groups of 8 squares.','You counted all the rows. 8 × 6 = 48 square inches.','rect'],
+['Cut the flag from one corner to the opposite corner.','How much of the flag is one triangle?','The cut makes two matching triangles.','What fraction does one get?',['Half','All of it'],0,'Imagine putting the two matching pieces back together.','Two matching triangles cover the rectangle. One covers half.','diag'],
+['The whole flag covers 48 square inches.','What is the area of one triangle?','Two triangles share 48 square inches equally.','How much does each get?',['48 in²','24 in²','96 in²'],1,'If each got 48, both together would be 96. Try splitting 48.','You found one face. 8 × 6 ÷ 2 = 24 square inches.','diag']]],
+['Cover the tent','Surface area and nets','What area would we save by leaving one triangular end open?','tent',[
+['A tent has two triangular ends. Each end has an area of 24 square feet.','How much fabric covers both ends?','One end needs 24 square feet. The other needs the same.','What is the area of the pair?',['24 ft²','12 ft²','48 ft²'],2,'Each triangle is already measured. There are two of them.','You counted both ends once. 24 + 24 = 48 square feet.','ends'],
+['The tent has two sloping sides and a floor. All three are rectangles.','How many rectangles cover just the sloping sides?','Leave the floor out. Cover the left and right slopes.','How many pieces do you need?',['2','3'],0,'Would the third rectangle sit under your feet?','You checked which faces count. The floor stays out.','net'],
+['Each slope needs 50 ft². Both ends together need 48 ft².','How much fabric covers the tent without the floor?','Count two slopes and the pair of ends.','What is 50 + 50 + 48?',['98 ft²','148 ft²','196 ft²'],1,'Count each slope once. The 48 already includes both ends.','You combined just the faces you need. 100 + 48 = 148 square feet.','net2']]],
+['Practice drinks','Fractions and groups','If each cup held twice as much, would you fill more cups or fewer?','cup',[
+['You have 3 liters of water. Each cup holds half a liter.','What are we trying to count if we fill as many cups as possible?','Pour water into equal cups until it is gone.','What unit goes after your answer?',['Liters','Full cups'],1,'We already know how many liters we have. What are we filling?','You named the unknown. That gives your answer a unit.','liters'],
+['Each cup holds half a liter.','How many cups can you fill with 1 liter?','One liter has two halves.','How many half-liters fit?',['2','1','Half a cup'],0,'The cup is smaller than a liter. One fill leaves another half-liter.','You made two equal groups from one liter.','one'],
+['You have 3 liters. Each cup holds half a liter.','How many full cups can you pour?','Each liter fills 2 cups. You have 3 liters.','How many cups in all?',['1½ cups','3 cups','6 cups'],2,'Count two cups for every liter. Try counting in pairs.','You found how many halves fit. 3 ÷ ½ = 6 cups.','liters']]],
+['Two deals','Unit rates and choice','Why might a coach choose the other pack anyway?','ball',[
+['Pack A has 3 balls for $12.','How much does one ball cost?','Split $12 equally across 3 balls.','How many dollars per ball?',['$4','$9','$36'],0,'Think of 3 equal prices that make $12.','You put the price in dollars per ball. $12 ÷ 3 = $4.','a'],
+['Pack B has 5 balls for $15.','How much does one ball cost?','Five equal prices add up to $15.','What is one of those prices?',['$5','$3','$10'],1,'Try counting up to $15 in 5 equal jumps.','You used the same unit for pack B. $15 ÷ 5 = $3.','b'],
+['Pack A costs $4 per ball. Pack B costs $3 per ball.','Which pack costs less per ball?','Compare the price of just one ball in each pack.','Which is the smaller price for one?',['Pack B','Pack A'],0,'Pack A costs less in total. Check what just one ball costs.','You compared equal amounts. B costs $1 less per ball.','ab']]]
+];
+topics.push(
+['Mystery price','Finding the whole','If one fourth is $6, what would half be?','cap',[
+['You save $6 on a glove at 25% off.','What does the $6 stand for?','The store takes $6 off the full price.','Which amount do you know?',['The full price','The savings'],1,'The full price comes before anything is taken away.','The part taken off is $6. We still need the original price.','part'],
+['The savings are 25% of the original price.','How many equal pieces of 25% make 100%?','Count by 25 until you reach 100.','How many jumps did you make?',['2','4','5'],1,'Mark a step at 25, 50, 75 and 100.','Four quarters make a whole.','part'],
+['One quarter of the full price is $6.','What was the full price?','Four equal pieces make the original price. Each piece is $6.','What is the total?',['$24','$18','$6'],0,'$18 is the price after one piece has been taken away. Count all four pieces.','You rebuilt the whole. Four $6 parts give an original price of $24.','whole']]],
+['Half-size cubes','Volume with fractions','What if the box were twice as tall?','tent',[
+['A box measures 1½ by 1 by ½ feet. Each little cube has edges of ½ foot.','How many cubes fit along the longest edge?','Count half-foot steps along 1½ feet.','How many steps fit?',['2','3','4'],1,'Count one half, one, one and a half.','Three half-foot edges span 1½ feet.','cubes'],
+['The box fits 3 cubes across, 2 deep and 1 high.','How many little cubes fill it?','Each of two rows holds three cubes. The box has one layer.','How many cubes altogether?',['6','3','8'],0,'Check both rows in this single layer.','Three times two times one makes six cubes.','cubes'],
+['Eight little cubes fill 1 cubic foot. The box holds 6 little cubes.','What is the volume in cubic feet?','Each cube is one eighth of a cubic foot. You have six.','Which fraction equals six eighths?',['6 ft³','⅛ ft³','¾ ft³'],2,'A full cubic foot needs eight little cubes. Divide both 6 and 8 by 2.','Six eighths equals three quarters. Multiplying the edges gives the same volume.','pack']]],
+['Map the field','Polygons on a grid','If the whole field moves two steps right, does its width change?','flag',[
+['Start at A (−2, 1). Walk to B (3, 1).','Which way does the path go?','The second number stays at 1. The first number increases.','Do you go right or up?',['Up','Right'],1,'The first coordinate tells you the horizontal position.','Only the horizontal position changes. You move to the right.','map1'],
+['A is at (−2, 1). B is at (3, 1).','How many units long is side AB?','Go from −2 to zero, then from zero to 3.','How many steps in all?',['1','5','3'],1,'Count the steps on both sides of zero.','Two steps and three more make five units.','map1'],
+['A (−2, 1), B (3, 1) and C (3, 4) are corners of a rectangle.','Which point closes the rectangle?','The last corner is directly above A and level with C.','Which point shares the first number of A and the second of C?',[ '(−2, 4)','(4, −2)','(−2, 1)'],0,'Keep the horizontal position of A and the height of C.','The final corner is at negative two, four. Plot the four points and trace the sides.','map2']]])
+
+const hints=[
+['Use the water surface as zero. A sign tells you which side of that line to use.','Imagine swimming back up. Count the steps, no matter which way you travel.','Put a finger on each spot. Imagine moving both fingers toward zero at the same speed.'],
+['Think about which money stays in your pocket when a store takes something off the price.','A quarter means one of four equal pieces. Split the original price into four equal shares.','Picture two piles of money. Put the savings aside and look at the pile that goes to the store.'],
+['Picture a row of small squares. Then count how many rows you need.','Imagine cutting along the diagonal. Flip one piece and see if it fits on the other.','Start with the whole rectangle. Share its area equally between the matching pieces.'],
+['The area of one triangle is already given. Think about how many ends need fabric.','Picture yourself lying inside. Point to each sloping surface above you.','Count the two slopes separately. The two ends have already been grouped for you.'],
+['Imagine pouring the water. Think about what you would count as you finish each pour.','Picture one whole liter split down the middle. Each piece fills one cup.','First work out how many cups a single liter fills. Repeat that group for each liter.'],
+['Give each ball the same price tag. The tags together must add up to the pack price.','Share the price equally among all the balls in this pack.','Picture buying just one ball from each pack. Compare those two prices.'],
+['Imagine looking at a receipt. Money taken off appears on a separate line from the original price.','Picture one dollar made of quarters. Count how many quarters fill the dollar.','You know the value of one equal piece. Build the whole amount by repeating that piece.'],
+['Use the half-foot edge as a ruler. Line up little edges along the long side.','Look down from above. Count the rows and the number of cubes in each row.','Small cubes and cubic feet are different units. Think of the fraction of a full cubic foot that you filled.'],
+['The first coordinate controls left and right. The second controls up and down. Notice which one changed.','Stop at zero on the way across. Put the two parts of the trip together.','Picture the missing corner. Take the horizontal position from the point below it and the height from the point beside it.']
+];
+const coaching=['Change the meaning of zero. Imagine golf, or spending less money than planned.','Picture two equal piles of money. Together they make the original price.','Imagine a straight cut through the center. You can test your idea by folding paper.','Picture taking one piece away. Only the fabric in that piece changes.','Imagine pouring the same water into larger cups.','Think about the money the coach brought to the store, or how many balls are needed.','Two equal quarters make a half. Combine the amounts in those two pieces.','Imagine stacking another identical layer on top.','Imagine sliding a drawing across the table without stretching it.'];
+
+const teal='#086b62',mint='#cdece2',gold='#ffcf73',ink='#24465a';
+const R=(x,y,w,h,c=mint)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" stroke="'+ink+'" stroke-width="1.6"/>';
+const T=(x,y,t)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle">'+t+'</text>';
+const P=(d,c=gold)=>'<path d="'+d+'" fill="'+c+'" stroke="'+ink+'" stroke-linejoin="round" stroke-width="2"/>';
+const C=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="'+ink+'" stroke-width="1.6"/>';
+const wrap=(s,h,a)=>'<svg role="img" aria-label="'+a+'" viewBox="0 0 360 '+h+'">'+s+'</svg>';
+function icon(i){let s=[P('M1 22Q11 13 22 22T43 22V36H1Z',mint)+C(21,29,4,teal),P('M4 27Q4 5 21 5Q35 6 34 25L42 31H5Z',gold)+P('M5 26H35L42 32H19Z',mint),P('M7 40V3L39 14L7 25Z'),P('M2 36L16 10H30L43 36Z',mint)+P('M2 36L16 10L30 36Z'),P('M9 6H35L31 39H13Z',mint)+P('M11 20H33L31 39H13Z',gold),C(22,22,18,'#fff8ea')+P('M9 10Q23 22 9 34M35 10Q21 22 35 34','none')][i];if(i>5)return icon([1,3,2][i-6]);return '<svg aria-hidden="true" viewBox="0 0 44 44">'+s+'</svg>'}
+function diagram(k){
+let s='';
+if(k=='part'||k=='whole'){for(let j=0;j<4;j++)s+=R(20+j*80,36,80,46,j?mint:gold)+T(60+j*80,66,j&&k=='part'?'?':'$6');return wrap(s+T(180,23,'Full price')+T(60,109,'25%'),123,'A price bar in quarters, with one quarter worth six dollars.')}
+if(k=='cubes'||k=='pack'){let n=k=='pack'?4:3;for(let j=0;j<2*n;j++)s+=R(180-32*n+j%n*64,36+Math.floor(j/n)*64,64,64,j>=6?'white':mint);return wrap(s+T(180,24,k=='pack'?'8 cubes = 1 cubic foot':'Top view • one layer')+T(180,188,k=='pack'?'6 of 8 cubes':'Each edge is ½ ft'),204,k=='pack'?'Six shaded cubes out of eight.':'Two rows of three cubes, seen from above.')}
+if(k=='map1'||k=='map2'){for(let j=-3;j<=4;j++)s+=P('M'+(160+j*36)+' 14V205','none');for(let j=0;j<=4;j++)s+=P('M45 '+(190-36*j)+'h265','none');s+=P('M45 190H310 M160 205V14','none')+T(160,226,'0')+T(88,226,'−2')+T(268,226,'3')+T(28,160,'1')+T(28,52,'4')+C(88,154,7,gold)+C(268,154,7,gold)+T(72,142,'A')+T(285,142,'B');if(k=='map2')s+=C(268,46,7,gold)+T(286,33,'C')+T(88,36,'?');return wrap(s,238,'Coordinate grid. A and B share a height.'+(k=='map2'?' C is directly above B.':''))}
+if(k=='sea'||k=='both'){
+s=R(10,85,340,75,'#d8eef7')+P('M160 10V160','none')+T(80,78,'Sea level')+T(135,91,'0');
+for(let i=-4;i<=4;i++)s+=P('M154 '+(85+16*i)+'h12','none');
+s+=C(160,149,6,gold)+T(236,154,'Diver');
+if(k=='both')s+=C(160,21,6,gold)+T(236,27,'Drone');
+return wrap(s,172,'Sea level is zero. The diver is four steps below.'+(k=='both'?' The drone is four steps above.':''))}
+if(k=='quarters'||k=='money'){
+s=T(180,22,'$20 in all');for(let i=0;i<4;i++)s+=R(20+i*80,35,80,48,i?mint:gold)+T(60+i*80,66,k=='money'?'$5':'¼');
+return wrap(s+T(60,108,'Off')+T(220,108,'You pay'),124,'Four equal pieces of $20. One comes off. Three are left to pay.')}
+if(k=='rect'||k=='diag'){
+s=R(84,10,192,144);if(k=='diag')s+=P('M84 10L276 154H84Z');
+else{for(let i=1;i<8;i++)s+=P('M'+(84+24*i)+' 10v144','none');for(let i=1;i<6;i++)s+=P('M84 '+(10+i*24)+'h192','none')}
+return wrap(s+T(180,178,'8 in')+T(51,91,'6 in'),190,'Rectangle, 8 by 6 inches.'+(k=='diag'?' A diagonal divides it into equal triangles.':''))}
+if(k=='ends')return wrap(P('M20 125L90 20L160 125Z')+P('M200 125L270 20L340 125Z')+T(90,103,'24 ft²')+T(270,103,'24 ft²'),140,'Two triangular ends, each 24 square feet.');
+if(k=='net'||k=='net2'){
+let a=k=='net2';return wrap(R(105,6,150,45)+R(105,51,150,54,'#eee')+R(105,105,150,45)+P('M105 51L69 78L105 105Z')+P('M255 51L291 78L255 105Z')+T(180,35,a?'50 ft²':'Slope')+T(180,84,'Floor • skip')+T(180,135,a?'50 ft²':'Slope')+T(34,84,'End')+T(326,84,'End')+(a?T(180,178,'Both ends = 48 ft²'):''),a?192:158,'Two slopes, one floor to leave out, and a triangle at each end.')}
+if(k=='liters'||k=='one'){let n=k=='one'?1:3;for(let i=0;i<n;i++){let x=180-n*55+55+i*110;s+=T(x,23,'1 L')+R(x-47,36,47,50)+R(x,36,47,50,gold)+T(x-23,68,'½')+T(x+23,68,'½')}return wrap(s,100,n+' liter bars, each split into two halves.')}
+for(let j of (k=='ab'?[0,1]:[k=='a'?0:1])){let y= k=='ab'?32+j*62:34;s+=T(50,y+6,j?'B · $15':'A · $12');for(let i=0;i<(j?5:3);i++)s+=C(128+46*i,y,19,j?gold:mint)+T(128+46*i,y+6,k=='ab'?(j?'$3':'$4'):'?')}
+return wrap(s,k=='ab'?130:68,k=='ab'?'A is four dollars each. B is three dollars each.':k=='a'?'Three equal prices total $12.':'Five equal prices total $15.')
+}
+let topic=0,step=0,short=false,shown=false,solved=false;
+const screenBox=$('screen'),synth=window.speechSynthesis;
+const cues=[
+[['M14 85H145 M177 85H346','Zero • sea level'],['M184 85h10v64h-10','Count back to zero'],['M186 21h8v64h-8 M186 85h8v64h-8','Compare both distances']],
+[['M20 35H100V83H20Z','The part taken off'],['M20 35H100V83H20Z','One equal share'],['M100 35H340V83H100Z','The part left to pay']],
+[['M84 10H276V34H84Z','Start with one row'],['M84 10L276 154','A corner-to-corner cut'],['M84 10V154H276Z','One of two matching pieces']],
+[['M20 125L90 20L160 125Z M200 125L270 20L340 125Z','Two matching ends'],['M105 6H255V51H105Z M105 105H255V150H105Z','Leave the floor out'],['M105 51L69 78L105 105Z M255 51L291 78L255 105Z','The two ends count as a pair']],
+[['M23 36H70V86H23Z','One cup at a time'],['M133 36H227V86H133Z M180 36V86','Split a liter in half'],['M23 36H117V86H23Z M133 36H227V86H133Z M243 36H337V86H243Z','Count the pairs']],
+[['M105 34a23 23 0 1 0 46 0a23 23 0 1 0 -46 0','Price for one ball'],['M105 34a23 23 0 1 0 46 0a23 23 0 1 0 -46 0','Same price for each ball'],['M104 8H152V118H104Z','Compare one ball from each pack']],
+[['M20 36H100V82H20Z','One part is known'],['M20 36H340V82H20Z','The whole is 100%'],['M20 36H340V82H20Z','Combine every part']],
+[['M84 29H276 M84 23V34 M148 23V34 M212 23V34 M276 23V34','Count half-foot edges'],['M84 36H276V100H84Z','One row at a time'],['M52 36H308V100H180V164H52Z','Filled cubes out of eight']],
+[['M97 154H258 M251 147L258 154L251 161','Watch the first coordinate'],['M96 154H260 M160 145V163','Split the walk at zero'],['M88 145V47H259','Match the height and the side']]
+];
+function paint(){
+let j=Math.min(step,2),q=topics[topic][4][j],pair=cues[topic][j];
+let line=pair[0].replaceAll('−','-');
+let overlay='<path d="'+line+'" stroke="#a33117" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" '+(topic===8&&j===2?'stroke-dasharray="6 6"':'')+'/>';
+$('picture').innerHTML=shown?diagram(q[8]).replace('</svg>',overlay+'</svg>')+'<div class="cue">'+pair[1]+'</div>':'';
+$('pic').textContent=shown?'Hide picture':'Show picture';$('pic').setAttribute('aria-expanded',String(shown))}
+function flip(){shown=!shown;paint()}
+let speaking=null;
+function label(active){let b=$('read');if(b){b.textContent=active?'■  Stop audio':'▶  Listen to explanation';b.setAttribute('aria-pressed',String(active))}}
+function quiet(){if(speaking&&synth){speaking=null;synth.cancel()}label(false);$('sound').textContent=''}
+function explanation(){
+let q=topics[topic][4][step];
+if(!q)return coaching[topic];
+if(solved)return q[7];
+if($('note').textContent)return q[6];
+return hints[topic][step]}
+function read(){
+if(speaking){quiet();return}
+shown=true;paint();let a=explanation().replaceAll('−',' negative ').replaceAll('+',' plus ').replaceAll('ft²',' square feet ').replaceAll('in²',' square inches ').replaceAll('½',' and one half ').replaceAll('÷',' divided by ').replaceAll('×',' times ').replaceAll('=',' equals ');
+const fallback=()=>{$('sound').textContent='Audio unavailable. '+explanation()};
+if(!synth||typeof SpeechSynthesisUtterance=='undefined')return fallback();
+let vs=synth.getVoices().filter(x=>x.localService&&/^en[-_]/i.test(x.lang));let v=vs.find(x=>/Samantha/i.test(x.name))||vs.find(x=>x.default)||vs.find(x=>/en[-_]US/i.test(x.lang))||vs[0];
+if(!v)return fallback();
+let u=new SpeechSynthesisUtterance(a);u.voice=v;u.rate=.9;u.lang=v.lang;
+u.onend=()=>{if(speaking===u){speaking=null;label(false)}};
+u.onerror=()=>{if(speaking===u){speaking=null;label(false);fallback()}};
+$('sound').textContent='';speaking=u;label(true);try{synth.speak(u)}catch(e){u.onerror()}}
+if(synth)synth.getVoices();
+window.addEventListener('pagehide',quiet);
+function show(html){quiet();screenBox.innerHTML=html;screenBox.querySelector('h1').focus()}
+function on(id,fn){$(id).onclick=fn}
+function menu(){show('<div class="tag">Winter practice</div><h1 tabindex="-1">Pick a story.</h1><p>One question at a time. Take a break whenever you want.</p><div id="menu">'+topics.map((t,i)=>'<button id="t'+i+'">'+icon(i)+'<div>'+t[0]+'<span>'+t[1]+'</span></div></button>').join('')+'</div><p class="muted">Read at your own pace. Tap ▶ for a picture with a spoken explanation. Choose Show picture for a silent hint.</p>');topics.forEach((_,i)=>on('t'+i,()=>{topic=i;step=0;start()}))}
+function start(){solved=short=shown=false;let t=topics[topic];if(step>=t[4].length){show('<div class="tag">Your turn</div><h1 tabindex="-1">You’re the coach.</h1><div id="activity" class="card"><h2>'+t[2]+'</h2><p>Ask someone, or make up your own question.</p><div id="picture"></div></div><div class="row"><button id="read" class="primary" aria-pressed="false">▶  Listen to explanation</button><button id="pic">Show picture</button><button id="end" class="primary">Done for now</button></div>');on('end',menu);on('read',read);on('pic',flip);return}
+show('<div class="tag">Story '+(topic+1)+' &nbsp; / &nbsp; Part '+(step+1)+' of 3</div><h1 tabindex="-1">'+t[0]+'</h1><div class="row tools"><button id="read" class="primary" aria-pressed="false">▶  Listen to explanation</button><button id="words">Say it another way</button><button id="pic">Show picture</button></div><div class="card" id="activity"><div id="story"></div><div id="picture"></div><h2 id="ask"></h2><div class="row" id="answers"></div><div id="note" role="status"></div></div><div class="row"><button id="next" class="primary" hidden>Next</button><button class="small" id="rest">Take a break</button></div>');
+let q=t[4][step];function words(){quiet();$('story').innerHTML='<p>'+q[short?2:0]+'</p>';$('ask').textContent=q[short?3:1];$('words').textContent=short?'Original words':'Say it another way'}
+function picture(){flip()}
+$('note').textContent='';words();if([2,3,8].includes(topic))picture();
+$('answers').innerHTML=q[4].map((a,i)=>'<button id="a'+i+'">'+a+'</button>').join('');
+q[4].forEach((a,i)=>on('a'+i,()=>{quiet();if(solved)return;solved=i===q[5];$('note').textContent=q[solved?7:6];if(!solved){if(!shown)picture();return}
+$('note').className='yes';$('answers').innerHTML='<strong>'+a+'</strong>';$('next').hidden=false;$('next').textContent=step===2?'Your turn':'Next';$('next').focus()}));
+on('read',read);on('words',()=>{short=!short;words()});on('pic',picture);on('next',()=>{step++;start()});on('rest',function pause(){quiet();$('activity').hidden=true;$('next').hidden=true;document.querySelector('.tools').hidden=true;document.querySelector('.tools').style.display='none';$('rest').textContent='Come back to this question';on('rest',()=>{ $('activity').hidden=false;$('next').hidden=!solved;document.querySelector('.tools').hidden=false;document.querySelector('.tools').style.display='flex';$('rest').textContent='Take a break';$('rest').onclick=pause })})}
+on('home',menu);on('size',()=>{let big=document.body.classList.toggle('big');$('size').textContent=big?'A−':'A+';$('size').setAttribute('aria-pressed',String(big))});menu()
+</script></html>
