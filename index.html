@@ -58,6 +58,14 @@ textarea{min-height:100px}
 .progressStrip{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
 .progressStrip i{height:9px;border-radius:8px;background:linear-gradient(to right,#16766d var(--fill),#d5e0dc var(--fill))}
 #manage{margin:20px 0}button:disabled{opacity:.55;cursor:default}
+
+.sets{display:flex;gap:6px;margin:0 0 22px;background:#e4eae4;padding:5px;border-radius:16px}
+.sets button{flex:1;min-width:0;font-size:1rem;background:transparent;border:1px solid transparent;padding:.54em .25em}
+.sets button[aria-pressed=true]{background:#09645e;color:white}
+.sets button[aria-pressed=false]:hover{border-color:#166761}
+#remoteData details{margin:12px 0}
+#remoteData summary{font-weight:600;color:#11635b;cursor:pointer}
+#answers button{overflow-wrap:anywhere}
 </style>
 <main><nav><b><svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#086a63"/><path d="M8 18H28M18 8V28" stroke="white" stroke-width="4"/><circle cx="25" cy="11" r="4" fill="#ffc55c"/></svg>Math Lab</b><div class="row"><button id="size" aria-label="Larger text" aria-pressed="false">A+</button><button id="home">Topics</button><button id="family">Family</button></div></nav>
 <div id="status" role="status"></div><div id="syncNote"></div><section id="screen"></section><div role="status" id="sound"></div></main>
@@ -122,8 +130,8 @@ const T=(x,y,t)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle">'+t+'</text>';
 const P=(d,c=gold)=>'<path d="'+d+'" fill="'+c+'" stroke="'+ink+'" stroke-linejoin="round" stroke-width="2"/>';
 const C=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="'+ink+'" stroke-width="1.6"/>';
 const wrap=(s,h,a)=>'<svg role="img" aria-label="'+a+'" viewBox="0 0 360 '+h+'">'+s+'</svg>';
-function icon(i){let s=[P('M1 22Q11 13 22 22T43 22V36H1Z',mint)+C(21,29,4,teal),P('M4 27Q4 5 21 5Q35 6 34 25L42 31H5Z',gold)+P('M5 26H35L42 32H19Z',mint),P('M7 40V3L39 14L7 25Z'),P('M2 36L16 10H30L43 36Z',mint)+P('M2 36L16 10L30 36Z'),P('M9 6H35L31 39H13Z',mint)+P('M11 20H33L31 39H13Z',gold),C(22,22,18,'#fff8ea')+P('M9 10Q23 22 9 34M35 10Q21 22 35 34','none')][i];if(i>5)return icon([1,3,2][i-6]);return '<svg aria-hidden="true" viewBox="0 0 44 44">'+s+'</svg>'}
-function diagram(k){
+function icon(i){if(i>=splitAt)return gameIcon(i);let s=[P('M1 22Q11 13 22 22T43 22V36H1Z',mint)+C(21,29,4,teal),P('M4 27Q4 5 21 5Q35 6 34 25L42 31H5Z',gold)+P('M5 26H35L42 32H19Z',mint),P('M7 40V3L39 14L7 25Z'),P('M2 36L16 10H30L43 36Z',mint)+P('M2 36L16 10L30 36Z'),P('M9 6H35L31 39H13Z',mint)+P('M11 20H33L31 39H13Z',gold),C(22,22,18,'#fff8ea')+P('M9 10Q23 22 9 34M35 10Q21 22 35 34','none')][i];if(i>5)return icon([1,3,2][i-6]);return '<svg aria-hidden="true" viewBox="0 0 44 44">'+s+'</svg>'}
+function diagram(k){if(k.startsWith('game'))return gameDiagram(k);
 let s='';
 if(k=='part'||k=='whole'){for(let j=0;j<4;j++)s+=R(20+j*80,36,80,46,j?mint:gold)+T(60+j*80,66,j&&k=='part'?'?':'$6');return wrap(s+T(180,23,'Full price')+T(60,109,'25%'),123,'A price bar in quarters, with one quarter worth six dollars.')}
 if(k=='cubes'||k=='pack'){let n=k=='pack'?4:3;for(let j=0;j<2*n;j++)s+=R(180-32*n+j%n*64,36+Math.floor(j/n)*64,64,64,j>=6?'white':mint);return wrap(s+T(180,24,k=='pack'?'8 cubes = 1 cubic foot':'Top view • one layer')+T(180,188,k=='pack'?'6 of 8 cubes':'Each edge is ½ ft'),204,k=='pack'?'Six shaded cubes out of eight.':'Two rows of three cubes, seen from above.')}
@@ -197,6 +205,100 @@ const standards=['6.NS.5 · 6.NS.7','6.RP.3c','6.G.1','6.G.4','6.NS.1','6.RP.2 �
 const moves=['Mark zero first. Compare a position with the distance back to zero.','Separate the amount saved from the price paid.','Fit two equal triangles into a rectangle.','Point to just the faces that need covering.','Count how many equal portions fit in the whole.','Compare the same unit in both deals.','Build the original price from equal shares.','Count the cubes, then convert to cubic feet.','Follow one coordinate at a time.'];
 const follow=['A fish is 7 feet below the surface. What is its position? How far is it from the surface?','A $16 book is 25% off. How much do you save? How much do you pay?','Cut a 10 by 4 rectangle along its diagonal. What area does one triangle cover?','A tent has two 12-square-foot ends and two 20-square-foot slopes. How much fabric covers everything except the floor?','How many quarter-liter cups can you fill from 2 liters?','Which costs less per ball, 4 for $12 or 6 for $15?','A 25% discount saves $8. What was the original price?','A box is 1 by 2 by ½ feet. What is its volume in cubic feet?','How far apart are (−3, 2) and (4, 2)?'];
 const keys=['−7 ft and 7 ft','$4 saved and $12 paid','20 square units','64 square feet','8 cups','6 for $15 at $2.50 each','$32','1 cubic foot','7 units'];
+// Keep all original topic and choice indices stable for local history.
+const splitAt=topics.length;
+function addStory(title,skill,wonder,art,standard,strategy,transfer,key,coach,questions){
+ const i=topics.length;
+ topics.push([title,skill,wonder,art,questions.map((q,j)=>[...q.slice(0,8),'game'+i+'-'+j])]);
+ standards.push(standard);moves.push(strategy);follow.push(transfer);keys.push(key);coaching.push(coach);
+ hints.push(questions.map(q=>q[8]));cues.push(questions.map(q=>[q[9],q[10]]))
+}
+addStory('Room for one more?','Which facts matter?','How many extra riders would fill exactly four vans?','van','6.RP.3b','Count people, then check seat capacity.','A shuttle fits 8 riders. How many shuttles for 25 riders?','Four. Three shuttles leave one person behind.','Start with nineteen riders. Compare them with four full vans of six.',[
+['14 players and 3 coaches need rides. The trip is 20 miles. Each van seats 6 riders.','To find the fewest vans, which fact can you skip?','Everyone needs a seat. Think about what changes the seat count.','Which number can you leave out?',['3 coaches','20 miles','6 seats per van'],1,'If the game moved closer, would anyone lose a seat?','The distance can change while the number of riders stays the same.','Imagine the game is just down the street. What still determines how many vans you need?','M233 90H326','Would a longer trip change the seats?'],
+['17 people need rides. A van takes 6 riders.','What is the fewest vans you can use?','Fill vans with up to 6 people each. Everyone must go.','How many vans will fit all 17?',['2 vans','4 vans','3 vans'],2,'Two vans fit 12. Check how many people still need a seat.','Three vans have 18 seats. Everyone fits, with one seat to spare.','Picture six seats in each row. Count full rows, then make room for any riders left over.','M70 81H290','Check the seats in two vans first.'],
+['Each van seats 6. You have 3 vans. Two more riders join the original 17.','What changes?','There are now 19 people. Three vans have 18 seats.','What should the team do?',['Add 1 van','Keep 3 vans','Add 2 vans'],0,'How many seats were free before the two riders joined?','One new rider takes the spare seat. The other needs a fourth van.','Start with the empty seat. Can both new riders use it?','M255 117H289','One open seat. Two new riders.']
+]);
+addStory('Team colors','Mix in the same ratio','Can you make this shade with exactly 12 whole scoops?','paint','6.RP.1 · 6.RP.3a','Keep the same scale factor for both colors.','A mix uses 3 blue and 4 white. If you use 12 white, how much blue?','9 scoops. Both amounts triple.','Each full batch uses five scoops. Test the multiples of five.',[
+['For every 2 scoops of blue paint, mix in 3 scoops of white.','What does the 3 count?','One batch has 2 blue scoops and 3 white scoops.','Which label belongs on the 3?',['All scoops','Blue scoops','White scoops'],2,'Count the scoops of just one color at a time.','Three counts only the white scoops. All five scoops make one batch.','Match each number to a color before counting the whole batch.','M157 90H317','Read the two colors separately.'],
+['The mix uses 2 blue for every 3 white. You use 8 blue.','How many white scoops keep the same shade?','You made four groups of 2 blue scoops.','How much white goes with four groups?',['12','9','6'],0,'Adding 6 to each color changes the mix. Repeat whole batches.','Eight blue makes four batches. Four groups of three white make twelve.','Find how many times the blue amount grew. Grow the white amount the same way.','M86 32V142','Each row is one batch.'],
+['A teammate mixes 6 blue with 8 white. The recipe is 2 blue to 3 white.','How can you fix the shade without removing paint?','Keep all 6 blue scoops. You need 3 white for every 2 blue.','What should you add?',['2 white','1 white','1 blue'],1,'Six blue makes three batches. Compare the white you need with the eight you have.','Three batches need nine white. One more white scoop brings eight up to nine.','Compare the last row with the two full rows. Which color is short?','M254 121H287','Look for a missing scoop.']
+]);
+addStory('The team shop','Discounts and fees','When would taking the discount first make no difference?','cap','6.RP.3c · 6.NS.3','Identify the amount that the percent applies to.','A $20 shirt is 25% off. Shipping stays $4. What is the total?','$19. The discount is $5.','Would the order matter if shipping were free?',[
+['A cap costs $32. A coupon takes 25% off the cap. Shipping costs $4.','Which amount should you split into quarters?','The coupon covers the cap only. Shipping stays at full price.','What is the whole for the discount?',['$32','$36','$4'],0,'Read what the coupon covers. Would a bigger shipping fee change the cap price?','Only the cap gets a discount. Its full price is thirty-two dollars.','Picture two lines on the receipt. Which line does the coupon change?','M20 33H260','Keep shipping separate.'],
+['A $32 cap is 25% off. Shipping is $4.','How much do you pay in all?','Save one quarter of $32, then pay $4 for shipping.','What is the final bill?',['$24','$28','$27'],1,'One quarter is eight dollars. After the discount, remember the shipping fee.','You pay twenty-four dollars for the cap, then four for shipping. The total is twenty-eight.','Set one of the four pieces aside. Combine the other three with shipping.','M80 96H260 M284 96H340','Pay for three parts plus delivery.'],
+['Another shop sells the same $32 cap for $6 off, with free shipping. The first shop charges $28 in all.','How do the final bills compare?','The new shop takes $6 off $32. Compare that result with $28.','Which shop costs less after shipping?',['First by $2','They tie','Second by $2'],2,'The bigger coupon can come with a bigger fee. Compare the amounts paid.','The second bill is twenty-six dollars. Free shipping makes it two dollars cheaper.','Ignore the size of each coupon for a moment. Compare what actually leaves your wallet.','M131 119H331','Compare final bills.']
+]);
+addStory('Fill the bottles','Divide by a fraction','What size bottle would use exactly 4 liters in 5 equal pours?','drink','6.NS.1','Count groups of three quarters and name the leftover unit.','How many full ¾-liter bottles can you fill with 5 liters? How much remains?','Six full bottles and half a liter left.','Share four liters equally across five bottles. What fraction of a liter goes in each?',[
+['You have 4 liters of water. Each bottle holds ¾ liter.','Which expression counts bottlefuls, even partial ones?','How many groups of ¾ liter fit into 4 liters?','Which math matches that question?',['4 × ¾','4 ÷ ¾','¾ ÷ 4'],1,'Multiplying by three quarters finds part of the water. Here you are counting groups.','Divide the water supply by the amount in one bottle. The answer is measured in bottlefuls.','Imagine pouring one bottle at a time. Start with all the water and count groups of the same size.','M20 34H80','A bottle takes three quarter-liters.'],
+['You have 4 liters. Each bottle takes ¾ liter.','How many bottles can you fill completely?','There are 16 quarter-liters. Each full bottle takes 3 of them.','How many full groups of 3 fit?',['5','6','4'],0,'Check five groups of three. Is there enough for a sixth group?','Five bottles use fifteen quarter-liters. One quarter-liter is left.','Count full groups. A partly filled bottle cannot count as a full one.','M20 96H320','Count complete groups only.'],
+['After filling 5 bottles, you have ¼ liter left. An empty bottle holds ¾ liter.','What fraction of that bottle can you fill?','The bottle has 3 equal spaces. Each space holds ¼ liter.','What fraction is one space out of three?',['¾','¼','⅓'],2,'One quarter describes the liters left. Now use one bottle as the whole.','One of three spaces is full. A quarter of a liter fills one third of this bottle.','Decide what counts as one whole. Use the size of the empty bottle.','M46 96H314','The whole is one bottle.']
+]);
+addStory('Batting cage','Find the unknown','Invent two different ways to spend exactly $23 at the cage.','ball','6.EE.6 · 6.EE.7','Separate a one-time fee from the cost of all rounds.','A $4 fee plus identical $2 rounds costs $18 total. How many rounds?','Seven rounds. Remove the fee once, then divide fourteen by two.','Keep the five dollar fee. Try changing both the price of one round and the number of rounds.',[
+['The cage charges a $5 entry fee once. You spend $23 total. Let r be the cost of all your rounds.','Which equation fits?','The total includes entry and the money for rounds.','How do r and $5 make $23?',['5 × r = 23','r = 23 + 5','r + 5 = 23'],2,'The fee is paid just once. Think of two pieces of one bill.','The cost of all rounds plus the entry fee equals the total.','Find the whole bill first. Which two amounts are inside it?','M19 32H341','The entry fee appears once.'],
+['Your $23 bill includes a $5 entry fee. Each round costs $3.','How many rounds did you play?','Take the fee out of the bill. Use the rest for equal $3 rounds.','How many groups of $3 can you buy?',['7','6','9'],1,'First find the money for rounds alone. Can seven rounds fit that amount?','Eighteen dollars went to rounds. At three dollars each, that buys six rounds.','Cover the entry fee with your finger. Share the rest among equal rounds.','M90 95H341','Only this part buys rounds.'],
+['You have $25. Entry costs $5 once. Each round costs $3. A friend says you can play 7 rounds.','Is your friend right?','Find the cost of 7 rounds. Add entry once. Compare the bill with $25.','Would you have enough?',['No, $1 short','Yes, exactly','Yes, $4 left'],0,'Seven rounds alone cost twenty-one dollars. What else is on the bill?','The full bill is twenty-six dollars. You are one dollar short, so six rounds still fit.','Test the claim by building the bill for seven rounds. Check it against your budget.','M19 95H341','Check the whole bill against $25.']
+]);
+addStory('The missing score','Mean and total','Can four different scores have a mean of 6 if none of them is 6?','score','6.SP.3 · 6.SP.5c','Treat the mean as a fair share. Rebuild the total.','Three games average 8 runs. Two scores are 5 and 7. What is the third?','12 runs. The total is 24.','Find two pairs of scores. In each pair, go the same distance above and below six.',[
+['A team scored a mean of 6 runs per game over 4 games.','What must be true?','Imagine sharing all the runs equally across 4 games. Each would get 6.','What do you know for sure?',['24 runs in all','6 runs every game','One game had 6'],0,'Scores could be different. What total would let you give each game six runs?','Four equal shares of six need twenty-four runs. Actual scores can vary.','Imagine moving runs between games until all four piles match. The total stays the same.','M29 38H331','Think of four equal shares.'],
+['The team averaged 6 runs over 4 games. The first three scores were 3, 7 and 4.','How many runs did they score in game 4?','All four games add to 24. The known scores add to 14.','What is missing from 14 to reach 24?',['6','14','10'],2,'The mean is a target for equal shares. Use the total to find the missing score.','The first three games total fourteen. Ten more runs bring the total to twenty-four.','Work backward from the total. Which part is still missing?','M262 92H331','Only one score is missing.'],
+['The mean is 6 runs over 4 games. In game 5 the team scores 8.','Without computing the new mean, what happens to it?','The new game adds more runs than one old equal share.','How does the average change?',['It stays at 6','It rises but stays below 8','It jumps to 8'],1,'Give each of the five games six runs. What can you do with the extra two?','The two extra runs are shared across five games. The mean rises from six to six point four.','Think about what happens when a new score is above the old mean. Can the new mean reach eight in a single game?','M278 16H331','Share the extra runs across all games.']
+]);
+
+function gameIcon(i){
+ const art=[
+ R(3,10,38,22,mint)+R(8,14,11,9,'white')+R(24,14,11,9,gold)+C(11,34,5,ink)+C(33,34,5,ink),
+ P('M13 4 Q-5 29 13 32 Q31 29 13 4Z','#85c6f4')+P('M30 11 Q11 38 30 40 Q47 38 30 11Z','white'),
+ P('M3 20L20 3H40V23L24 40Z')+C(31,12,4,'white')+P('M14 19L25 30 M18 15L29 26','none'),
+ R(16,4,12,6,gold)+P('M16 10H28L34 18V40H10V18Z',mint)+R(10,23,24,11,'#8ccceb'),
+ C(30,11,8,'white')+P('M5 36L14 24Q32 13 31 24L10 40Z',gold)+P('M5 33L13 41','none'),
+ R(4,26,9,14,gold)+R(17,7,9,33,mint)+R(30,16,9,24,gold)+P('M2 21H42','none')];
+ return '<svg aria-hidden="true" viewBox="0 0 44 44">'+art[i-9]+'</svg>'
+}
+function gameDiagram(k){
+ const [i,j]=k.slice(4).split('-').map(Number);
+ let s='',a='',h=135;
+ const row=(labels,y,x=20,w=320,fill=()=>mint)=>labels.map((m,n)=>R(x+n*w/labels.length,y,w/labels.length,40,fill(n))+T(x+(n+.5)*w/labels.length,y+26,m)).join('');
+ if(i===9){
+  if(!j){s=row(['14 players','3 coaches','20 miles'],40,15,330,n=>n===2?'white':mint)+T(180,23,'6 seats in each van'); a='Riders are in the first two boxes. Distance is in the last.'}
+  else{
+   for(let v=0;v<3;v++)for(let n=0;n<6;n++)s+=C(89+n*36,27+v*36,13,v===2&&n===5?'white':mint);
+   s+=T(180,144,j===1?'17 riders':'17 riders + 2 more'); h=159;a='Three rows of six seats. Seventeen seats are filled, leaving one open.'
+  }
+ }
+ if(i===10){
+  const count=[1,4,3][j];h=[110,161,145][j];
+  s=T(99,22,'Blue')+T(232,22,'White');
+  for(let b=0;b<count;b++)for(let n=0;n<5;n++){
+   const x=[75,119,184,228,272][n],y=(!j?58:46+b*31);
+   s+=j===2&&b===2&&n===4?T(x,y+6,'?'):C(x,y,12,n<2?'#85c6f4':'white')
+  }
+  a=['Two blue scoops and three white scoops.','Four equal batches, each with two blue and three white.','Three batches. The final white scoop is missing.'][j]
+ }
+ if(i===11){
+  if(j<2){s=T(140,24,'$32 cap')+T(312,24,'Ship')+row(j?['Off','$8','$8','$8']:['¼','¼','¼','¼'],44,20,240,n=>!n&&j?gold:mint)+row(['$4'],44,284,56,()=>gold);a='The cap is split into four equal pieces. Shipping is separate.'}
+  else{s=T(66,43,'First')+T(66,100,'Second')+row(['$28 total'],17,131,200)+row(['$32 − $6'],74,131,200,()=>gold);a='Compare the first total of 28 dollars with 32 dollars minus 6.'}
+ }
+ if(i===12){
+  if(j<2){
+   s=T(180,23,'4 liters in quarters');
+   for(let n=0;n<16;n++)s+=R(20+n*20,44,20,40,n===15?'white':Math.floor(n/3)%2?gold:mint);
+   for(let n=0;n<5;n++)s+=P('M'+(23+n*60)+' 106v6h54v-6','none');
+   a='Sixteen quarter-liters in groups of three. One quarter is left.'
+  }else{s=T(180,24,'One bottle holds ¾ L')+row(['¼ L','¼ L','¼ L'],43,46,268,n=>n?'white':'#85c6f4');a='A bottle with one of three equal spaces filled.'}
+ }
+ if(i===13){
+  const labels=j===2?Array(7).fill('$3'):[j?'$3 per round':'r'];
+  const x=j===2?68:90;
+  s=T(180,24,j===2?'7 rounds + entry':'Total bill · $23')+row(['$5'],42,19,x-19,()=>gold)+row(labels,42,x,341-x);
+  a=['Five dollars and an unknown amount together make twenty-three dollars.','Five dollars for entry. The rest pays for three dollar rounds.','Entry costs five dollars followed by seven charges of three dollars.'][j]
+ }
+ if(i===14){
+  if(j<2){s=T(180,27,j?'24 runs in all':'Equal shares')+row(j?['3','7','4','?']:['6','6','6','6'],44,29,302,n=>j&&n===3?gold:mint);a=j?'Three, seven, four and a missing score total twenty-four runs.':'Four equal shares of six runs.'}
+  else{s=row(['6','6','6','6','6'],60,24,312)+R(273.6,23,62.4,37,gold)+T(305,48,'+2');a='Five equal shares of six and two extra runs.'}
+ }
+ return wrap(s,h,a)
+}
+
 const feelings=['I figured it out','It makes more sense','Still thinking','I need a break'];
 const prefix='math-lab.practice.v1.', demo=location.hash==='#preview';
 const blank=()=>({answers:[],ms:0,listen:0,picture:0,words:0,ask:false,before:false});
@@ -251,16 +353,28 @@ function mark(k){
  if(k==='ask')p.ask=!p.ask;else{p[k]++;if(!p.answers.length)p.before=true}
  persist()
 }
+let chosenSet=location.hash==='#game'||historyList.some(r=>r.t>=splitAt)||new Set(historyList.filter(r=>r.done).map(r=>r.t)).size>=splitAt?2:1;
 function menu(){
  stopWatching();
  exitStory();screen='home';report=null;watch=null;readerStatus='';notice();
- let unfinished=historyList.filter(r=>!r.done&&!r.closed).sort(newest);
+ const game=chosenSet===2;
+ const list=topics.map((_,i)=>i).filter(i=>(i>=splitAt)===game);
+ const finished=list.filter(i=>historyList.some(r=>r.t===i&&r.done)).length;
+ let unfinished=historyList.filter(r=>list.includes(r.t)&&!r.done&&!r.closed).sort(newest);
  let last=unfinished[0];
  let next=last?last.parts.findIndex((p,i)=>!p.answers.includes(topics[last.t][4][i][5])):0;
- show('<div class="tag">Winter practice</div><h1 tabindex="-1">Pick a story.</h1><p>One question at a time. Take a break whenever you want.</p>'+
+ const choices=[1,2].map(n=>'<button id="set'+n+'" aria-pressed="'+(n===chosenSet)+'">Set '+n+' · '+(n===1?'Warm-up':'Game day')+'</button>').join('');
+ show('<div class="tag">Winter practice</div><div class="sets">'+choices+'</div>'+
+ '<h1 tabindex="-1">'+(game?'Game day':'Pick a story.')+'</h1><p>'+(game?'Pick one story. What do you need to find out?':'One question at a time. Take a break whenever you want.')+'</p>'+
  (last?'<button class="resume" id="resume">Continue · '+topics[last.t][0]+' <span>Part '+(next+1)+' of 3 →</span></button>':'')+
- '<div id="menu">'+topics.map((t,i)=>'<button id="t'+i+'">'+icon(i)+'<div>'+t[0]+'<span>'+t[1]+'</span>'+(unfinished.some(r=>r.t===i)?'<small>Continue →</small>':historyList.some(r=>r.t===i&&r.done)?'<small>✓ Practiced</small>':'')+'</div></button>').join('')+'</div><p class="muted">Read at your own pace. Tap ▶ for a picture with a spoken explanation. Choose Show picture for a silent hint.</p><div class="footnote">Progress saves in this browser. Use the same browser profile each time. Open Family to review your progress.</div>');
- topics.forEach((_,i)=>on('t'+i,()=>begin(i)));
+ '<div id="menu">'+list.map(i=>{const t=topics[i];return '<button id="t'+i+'">'+icon(i)+'<div>'+t[0]+'<span>'+t[1]+'</span>'+(unfinished.some(r=>r.t===i)?'<small>Continue →</small>':historyList.some(r=>r.t===i&&r.done)?'<small>✓ Practiced</small>':'')+'</div></button>'}).join('')+'</div>'+
+ '<p class="muted">'+(finished===list.length?'You finished this set. Nice work!':game?'Try saying your plan out loud before you choose.':'Read at your own pace. Tap ▶ for a picture with a spoken explanation.')+'</p>'+
+ (!game&&finished===splitAt?'<button class="primary" id="goGame">Try Set 2 · Game day →</button>':'')+
+ '<div class="footnote">Progress saves in this browser. Use the same browser profile each time. Open Family to review your progress.</div>');
+ function selectSet(n){chosenSet=n;if(!demo)history.replaceState(null,'',location.pathname+location.search+(n===2?'#game':'#warmup'));menu()}
+ on('set1',()=>selectSet(1));on('set2',()=>selectSet(2));
+ if(!game&&finished===splitAt)on('goGame',()=>selectSet(2));
+ list.forEach(i=>on('t'+i,()=>begin(i)));
  if(!demo&&historyList.some(r=>facts([r]).tried.length)){
   screenBox.insertAdjacentHTML('beforeend','<div class="row" style="margin-top:18px"><button id="copySummary" class="small">Copy progress summary</button></div><p class="sub" role="status" id="copyResult"></p>');
   on('copySummary',copySummary)
@@ -285,7 +399,7 @@ function start(){
  on('end',menu);on('read',read);on('pic',flip);return
  }
  let q=t[4][step],p=current.parts[step];
- show('<div class="tag">Story '+(topic+1)+' &nbsp; / &nbsp; Part '+(step+1)+' of 3</div><h1 tabindex="-1">'+t[0]+'</h1><div class="row tools"><button id="read" class="primary" aria-pressed="false">▶ Listen to explanation</button><button id="words">Say it another way</button><button id="pic">Show picture</button></div><div class="card" id="activity"><div id="story"></div><div id="picture"></div><h2 id="ask"></h2><div class="row" id="answers"></div><div id="note" role="status"></div></div><div class="row"><button id="next" class="primary" hidden>Next</button><button class="small" id="rest">Take a break</button><button class="small" id="flag">I have a question</button></div>');
+ show('<div class="tag">Set '+(topic>=splitAt?2:1)+' · Story '+(topic>=splitAt?topic+1-splitAt:topic+1)+' &nbsp; / &nbsp; Part '+(step+1)+' of 3</div><h1 tabindex="-1">'+t[0]+'</h1><div class="row tools"><button id="read" class="primary" aria-pressed="false">▶ Listen to explanation</button><button id="words">Say it another way</button><button id="pic">Show picture</button></div><div class="card" id="activity"><div id="story"></div><div id="picture"></div><h2 id="ask"></h2><div class="row" id="answers"></div><div id="note" role="status"></div></div><div class="row"><button id="next" class="primary" hidden>Next</button><button class="small" id="rest">Take a break</button><button class="small" id="flag">I have a question</button></div>');
  function words(){quiet();$('story').textContent=q[short?2:0];$('ask').textContent=q[short?3:1];$('words').textContent=short?'Original words':'Say it another way'}
  function flag(){ $('flag').textContent=p.ask?'✓ Saved to discuss':'I have a question';$('flag').setAttribute('aria-pressed',String(p.ask)) }
  flag();words();if([2,3,8].includes(topic)||p.answers.length)flip();
@@ -328,7 +442,7 @@ function review(rows){
  let flags=a.all.filter(p=>p.ask);
  let latest=topics.map((_,i)=>rows.find(r=>r.t===i));
  let priority=latest.filter(Boolean).filter(r=>facts([r]).all.some(p=>p.ask)).sort(newest)[0]||latest.filter(Boolean).filter(r=>!r.done||facts([r]).later.length).sort(newest)[0]||latest.filter(Boolean).sort(newest).pop();
- let cards=[['Active time',duration(a.ms)],['Stories finished',completed(summary)+' / 9'],['First try',a.first.length+' / '+a.tried.length],['After retry',a.later.length]];
+ let cards=[['Active time',duration(a.ms)],['Stories finished',completed(summary)+' / '+topics.length],['First try',a.first.length+' / '+a.tried.length],['After retry',a.later.length]];
  $('stats').innerHTML='<div class="metrics">'+cards.map(([k,v])=>'<div><span>'+k+'</span><strong>'+v+'</strong></div>').join('')+'</div>'+
  '<p class="sub">'+a.tried.length+(a.tried.length===1?' question':' questions')+' attempted · '+(a.tried.length-a.first.length-a.later.length)+' still open · '+a.first.filter(p=>p.before).length+' first-try successes with help requested beforehand</p>'+
  '<div class="supports"><b>Support requests</b><br>Audio '+total(a.all,'listen')+' &nbsp; · &nbsp; Pictures '+total(a.all,'picture')+' &nbsp; · &nbsp; Rephrases '+total(a.all,'words')+'</div>'+
@@ -342,7 +456,7 @@ function review(rows){
  }).join('')+
  '<h2>Practice history</h2>'+rows.map(r=>{
  let f=facts([r]);return '<details class="entry"><summary><b>'+topics[r.t][0]+'</b> · '+duration(f.ms)+'<small>'+when(r)+' · '+(r.done?'Finished':'In progress')+(r.mood>=0?' · “'+feelings[r.mood]+'”':'')+'</small></summary>'+f.all.map(partInfo).join('')+'</details>'}).join('')+
- '<details class="about"><summary>How to read this report</summary><p>Stories finished counts each story once. Other local totals include repeat attempts. One run covers one story, including any breaks and returns. Dates use the start time on this device’s calendar. Active time is an estimate. It excludes breaks, hidden tabs, and time beyond 75 seconds of inactivity.</p><p>Each question counts once per run. First try means correct on the first response, including with support. After retry means corrected after an earlier miss. Unanswered parts stay out of the denominator. Audio counts button requests, even if speech was unavailable. Automatically shown pictures do not count as requests.</p><p>These nine stories sample selected standards. Repeating the same question does not establish mastery. Show the follow-up question in writing and let the learner respond out loud.</p></details>'
+ '<details class="about"><summary>How to read this report</summary><p>Stories finished counts each story once. Other local totals include repeat attempts. One run covers one story, including any breaks and returns. Dates use the start time on this device’s calendar. Active time is an estimate. It excludes breaks, hidden tabs, and time beyond 75 seconds of inactivity.</p><p>Each question counts once per run. First try means correct on the first response, including with support. After retry means corrected after an earlier miss. Unanswered parts stay out of the denominator. Audio counts button requests, even if speech was unavailable. Automatically shown pictures do not count as requests.</p><p>These stories sample selected standards. Repeating the same question does not establish mastery. Show the follow-up question in writing and let the learner respond out loud.</p></details>'
 }
 function refreshDashboard(){
  if(screen!=='family')return;
@@ -486,25 +600,33 @@ function tally(rows){
  return [1,parts,Math.round(a.ms/60000),total(a.all,'picture'),total(a.all,'listen'),total(a.all,'words'),a.all.filter(p=>p.ask).length]
 }
 function verifyTotals(v){
- if(!Array.isArray(v)||v.length!==7||v[0]!==1||!Array.isArray(v[1])||v[1].length!==9||
+ if(!Array.isArray(v)||v.length!==7||v[0]!==1||!Array.isArray(v[1])||![splitAt,topics.length].includes(v[1].length)||
  !v[1].every(p=>Array.isArray(p)&&p.length===3&&p.every(n=>isCount(n)&&n<=3)&&p[1]<=p[0]&&p[0]<=p[2])||!v.slice(2).every(isCount))throw Error('Invalid summary');
  return v
 }
 const completed=v=>v[1].filter(p=>p[0]===3).length;
 const sumPart=(v,j)=>v[1].reduce((s,p)=>s+p[j],0);
 function summaryText(v){
- return 'Math Lab · '+completed(v)+'/9 stories finished · '+sumPart(v,0)+'/27 questions solved · '+v[2]+' min (approx.)\n'+topics.map((t,i)=>t[0]+'  '+v[1][i][0]+'/3').join('\n')
+ return 'Math Lab · '+completed(v)+'/'+topics.length+' stories finished · '+sumPart(v,0)+'/'+(3*topics.length)+' questions solved · '+v[2]+' min (approx.)\n'+topics.map((t,i)=>t[0]+'  '+v[1][i][0]+'/3').join('\n')
 }
 function renderTotals(v){
  verifyTotals(v);
  const [,parts,mins,pics,audio,words,flags]=v;
- const count=completed(v),done=sumPart(v,0);
- return '<div class="tag">Paired practice browser</div><h2>'+count+' of 9 stories finished</h2>'+
- '<div class="progressStrip" aria-hidden="true">'+parts.map(p=>'<i style="--fill:'+Math.round(p[0]*100/3)+'%"></i>').join('')+'</div>'+
- '<div class="metrics"><div><span>Questions solved</span><strong>'+done+' / 27</strong></div><div><span>First try</span><strong>'+sumPart(v,1)+' / '+sumPart(v,2)+'</strong></div></div>'+
- parts.map((p,i)=>'<div class="topicLine"><span>'+topics[i][0]+'</span><b>'+(p[0]===3?'✓ Finished':p[2]===0?'Untried':p[0]+' / 3 solved')+'</b></div>').join('')+
- '<p class="sub">Each story counts once. We use its most recent completed run, or the latest attempt if unfinished. First try includes questions solved with help.</p>'+
- '<h2>Across all attempts</h2><p>About '+mins+' min of practice · '+flags+' marked for discussion</p><p class="sub">Pictures '+pics+' · Audio '+audio+' · Rephrases '+words+'</p>'
+ const old=parts.length===splitAt;
+ function group(offset,end,title){
+  const set=parts.slice(offset,end),n=end-offset;
+  const sum=j=>set.reduce((s,p)=>s+p[j],0);
+  const done=set.filter(p=>p[0]===3).length;
+  const lines=set.map((p,i)=>'<div class="topicLine"><span>'+topics[offset+i][0]+'</span><b>'+(p[0]===3?'✓ Finished':p[2]===0?'Untried':p[0]+' / 3 solved')+'</b></div>').join('');
+  return '<div class="tag">'+title+'</div>'+(set.length===0?'<p class="sub">Waiting for the practice browser to open Set 2 and sync.</p>':
+  '<h2>'+done+' of '+n+' stories finished</h2>'+
+  '<div class="progressStrip" style="grid-template-columns:repeat('+n+',1fr)" aria-hidden="true">'+set.map(p=>'<i style="--fill:'+Math.round(p[0]*100/3)+'%"></i>').join('')+'</div>'+
+  '<div class="metrics"><div><span>Questions solved</span><strong>'+sum(0)+' / '+(3*n)+'</strong></div><div><span>First try</span><strong>'+(sum(2)?sum(1)+' / '+sum(2):'—')+'</strong></div></div>'+
+  '<details><summary>Story details</summary>'+lines+'</details>')
+ }
+ return group(splitAt,topics.length,'Set 2 · Game day')+group(0,splitAt,'Set 1 · Warm-up')+
+ '<p class="sub">Each story counts once. We use the most recent completed run, or the latest attempt if unfinished. First try includes questions solved with help.</p>'+
+ '<h2>Across all attempts'+(old?' · Set 1':'')+'</h2><p>About '+mins+' min of practice · '+flags+' marked for discussion</p><p class="sub">Pictures '+pics+' · Audio '+audio+' · Rephrases '+words+'</p>'
 }
 async function aes(key){
  if(!hex64(key))throw Error();
@@ -670,6 +792,7 @@ function route(){
  if(location.hash.startsWith('#join.'))return promptPair(location.hash);
  if(location.hash==='#setup')return openSetup();
  if(location.hash==='#family')return showFamily();
+ if(location.hash==='#game')chosenSet=2;if(location.hash==='#warmup')chosenSet=1;
  menu()
 }
 function showFamily(){if(owner&&relay&&!demo)openRemote();else family()}
