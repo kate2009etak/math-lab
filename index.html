@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Math Lab · Winter</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#172f40;font:1.22rem/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}body.big{font-size:1.52rem}main{max-width:760px;margin:auto;padding:20px clamp(14px,4vw,36px) 44px}
@@ -46,9 +47,20 @@ button.primary{color:white;background:#09645e;border-color:#09645e}.muted{color:
 .scale{display:flex;gap:4px}.scale i{height:8px;flex:1;border-radius:3px;background:#d7e0db}.scale i.filled{background:#0f766e}
 .result{font-size:.86rem;text-align:right}.entry .part{padding-left:12px;border-left:3px solid #99bcb5;margin:8px 0;background:white}.flag{color:#914114}
 @media(max-width:510px){.skill summary{grid-template-columns:1fr 55px 65px;gap:5px}nav button{padding:8px 9px}nav .row{gap:5px}.metrics div{padding:12px}.resume span{float:none;display:block}.family h1{font-size:1.7rem}}
+#syncNote:not(:empty){font-size:.92rem;color:#20504f;margin:10px 0}
+#sharing,#inviteBox,#setupResult,#copyResult,#backupNote{overflow-wrap:anywhere}
+#sharing:not(:empty){margin:16px 0}
+#sharing p,#manage p{margin:10px 0}
+input,textarea{font:inherit;color:inherit;padding:10px;width:100%;margin:8px 0;background:white;border:1px solid #86aaa3;border-radius:10px}
+textarea{min-height:100px}
+.topicLine{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #ccd9d6;padding:12px 0}
+.topicLine b{color:#16615d;font-size:.93rem;white-space:nowrap}
+.progressStrip{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+.progressStrip i{height:9px;border-radius:8px;background:linear-gradient(to right,#16766d var(--fill),#d5e0dc var(--fill))}
+#manage{margin:20px 0}button:disabled{opacity:.55;cursor:default}
 </style>
 <main><nav><b><svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#086a63"/><path d="M8 18H28M18 8V28" stroke="white" stroke-width="4"/><circle cx="25" cy="11" r="4" fill="#ffc55c"/></svg>Math Lab</b><div class="row"><button id="size" aria-label="Larger text" aria-pressed="false">A+</button><button id="home">Topics</button><button id="family">Family</button></div></nav>
-<div id="status" role="status"></div><section id="screen"></section><div role="status" id="sound"></div></main>
+<div id="status" role="status"></div><div id="syncNote"></div><section id="screen"></section><div role="status" id="sound"></div></main>
 <script>
 const $=id=>document.getElementById(id);
 const topics=[
@@ -213,7 +225,7 @@ function persist(){
  if(!current||demo)return;
  current.updated=Math.max(Date.now(),current.updated);
  try{localStorage.setItem(prefix+current.id,JSON.stringify(current))}catch{localOK=false;notice()}
- if(link)queueFile()
+ if(link)queueFile();queuePush()
 }
 function notice(){
  $('status').textContent=demo?'Preview only · Nothing saved':!localOK?'Browser storage unavailable or incomplete. Keep this tab open and download a copy in Family.':saveState||'';
@@ -240,14 +252,19 @@ function mark(k){
  persist()
 }
 function menu(){
+ stopWatching();
  exitStory();screen='home';report=null;watch=null;readerStatus='';notice();
  let unfinished=historyList.filter(r=>!r.done&&!r.closed).sort(newest);
  let last=unfinished[0];
  let next=last?last.parts.findIndex((p,i)=>!p.answers.includes(topics[last.t][4][i][5])):0;
  show('<div class="tag">Winter practice</div><h1 tabindex="-1">Pick a story.</h1><p>One question at a time. Take a break whenever you want.</p>'+
  (last?'<button class="resume" id="resume">Continue · '+topics[last.t][0]+' <span>Part '+(next+1)+' of 3 →</span></button>':'')+
- '<div id="menu">'+topics.map((t,i)=>'<button id="t'+i+'">'+icon(i)+'<div>'+t[0]+'<span>'+t[1]+'</span>'+(unfinished.some(r=>r.t===i)?'<small>Continue →</small>':historyList.some(r=>r.t===i&&r.done)?'<small>✓ Practiced</small>':'')+'</div></button>').join('')+'</div><p class="muted">Read at your own pace. Tap ▶ for a picture with a spoken explanation. Choose Show picture for a silent hint.</p><div class="footnote">Progress saves in this browser. Use the same browser profile each time. Family can review it on this device.</div>');
+ '<div id="menu">'+topics.map((t,i)=>'<button id="t'+i+'">'+icon(i)+'<div>'+t[0]+'<span>'+t[1]+'</span>'+(unfinished.some(r=>r.t===i)?'<small>Continue →</small>':historyList.some(r=>r.t===i&&r.done)?'<small>✓ Practiced</small>':'')+'</div></button>').join('')+'</div><p class="muted">Read at your own pace. Tap ▶ for a picture with a spoken explanation. Choose Show picture for a silent hint.</p><div class="footnote">Progress saves in this browser. Use the same browser profile each time. Open Family to review your progress.</div>');
  topics.forEach((_,i)=>on('t'+i,()=>begin(i)));
+ if(!demo&&historyList.some(r=>facts([r]).tried.length)){
+  screenBox.insertAdjacentHTML('beforeend','<div class="row" style="margin-top:18px"><button id="copySummary" class="small">Copy progress summary</button></div><p class="sub" role="status" id="copyResult"></p>');
+  on('copySummary',copySummary)
+ }
  if(last)on('resume',()=>begin(last.t))
 }
 function begin(i){
@@ -307,11 +324,11 @@ function partInfo(p){
  return '<div class="part"><b>'+(p.j+1)+'. '+q[1]+'</b>'+(p.ask?' <span class="flag">Discuss</span>':'')+'<div>'+describe(p)+' · '+duration(p.ms)+'</div><div class="sub">'+(p.answers.length?'Responses · '+p.answers.slice(0,12).map(n=>q[4][n]).join(' → ')+(p.answers.length>12?' … '+p.answers.length+' tries':''):'')+'</div><div class="sub">'+help.join(' · ')+(p.before?' · Help before first response':'')+'</div></div>'
 }
 function review(rows){
- let a=facts(rows);
+ let a=facts(rows); const summary=tally(rows);
  let flags=a.all.filter(p=>p.ask);
  let latest=topics.map((_,i)=>rows.find(r=>r.t===i));
  let priority=latest.filter(Boolean).filter(r=>facts([r]).all.some(p=>p.ask)).sort(newest)[0]||latest.filter(Boolean).filter(r=>!r.done||facts([r]).later.length).sort(newest)[0]||latest.filter(Boolean).sort(newest).pop();
- let cards=[['Active time',duration(a.ms)],['Stories finished',a.done+' / '+rows.length],['First try',a.first.length+' / '+a.tried.length],['After retry',a.later.length]];
+ let cards=[['Active time',duration(a.ms)],['Stories finished',completed(summary)+' / 9'],['First try',a.first.length+' / '+a.tried.length],['After retry',a.later.length]];
  $('stats').innerHTML='<div class="metrics">'+cards.map(([k,v])=>'<div><span>'+k+'</span><strong>'+v+'</strong></div>').join('')+'</div>'+
  '<p class="sub">'+a.tried.length+(a.tried.length===1?' question':' questions')+' attempted · '+(a.tried.length-a.first.length-a.later.length)+' still open · '+a.first.filter(p=>p.before).length+' first-try successes with help requested beforehand</p>'+
  '<div class="supports"><b>Support requests</b><br>Audio '+total(a.all,'listen')+' &nbsp; · &nbsp; Pictures '+total(a.all,'picture')+' &nbsp; · &nbsp; Rephrases '+total(a.all,'words')+'</div>'+
@@ -325,7 +342,7 @@ function review(rows){
  }).join('')+
  '<h2>Practice history</h2>'+rows.map(r=>{
  let f=facts([r]);return '<details class="entry"><summary><b>'+topics[r.t][0]+'</b> · '+duration(f.ms)+'<small>'+when(r)+' · '+(r.done?'Finished':'In progress')+(r.mood>=0?' · “'+feelings[r.mood]+'”':'')+'</small></summary>'+f.all.map(partInfo).join('')+'</details>'}).join('')+
- '<details class="about"><summary>How to read this report</summary><p>One run covers one story, including any breaks and returns. Dates use the start time on this device’s calendar. Active time is an estimate. It excludes breaks, hidden tabs, and time beyond 75 seconds of inactivity.</p><p>Each question counts once per run. First try means correct on the first response, including with support. After retry means corrected after an earlier miss. Unanswered parts stay out of the denominator. Audio counts button requests, even if speech was unavailable. Automatically shown pictures do not count as requests.</p><p>These nine stories sample selected standards. Repeating the same question does not establish mastery. Show the follow-up question in writing and let the learner respond out loud.</p></details>'
+ '<details class="about"><summary>How to read this report</summary><p>Stories finished counts each story once. Other local totals include repeat attempts. One run covers one story, including any breaks and returns. Dates use the start time on this device’s calendar. Active time is an estimate. It excludes breaks, hidden tabs, and time beyond 75 seconds of inactivity.</p><p>Each question counts once per run. First try means correct on the first response, including with support. After retry means corrected after an earlier miss. Unanswered parts stay out of the denominator. Audio counts button requests, even if speech was unavailable. Automatically shown pictures do not count as requests.</p><p>These nine stories sample selected standards. Repeating the same question does not establish mastery. Show the follow-up question in writing and let the learner respond out loud.</p></details>'
 }
 function refreshDashboard(){
  if(screen!=='family')return;
@@ -333,21 +350,22 @@ function refreshDashboard(){
  let rows=(report||historyList).filter(r=>range==='all'||r.at>=now.getTime()).sort(newest);
  review(rows);$('source').textContent=report?'Progress file · Read only':'This browser · Local records';
  $('readStatus').textContent=readerStatus;
- $('backLocal').hidden=!report;
+ $('backLocal').hidden=!report;if($('sharing'))$('sharing').hidden=!!report;
  $('writeBox').hidden=!!report||demo;
  for(let k of ['today','week','all'])$('r'+k).setAttribute('aria-pressed',String(k===range))
 }
 function family(){
+ stopWatching();
  exitStory();screen='family';range='all';notice();
- show('<div class="family"><div class="tag">Family review</div><h1 tabindex="-1">Learning progress</h1><div id="source"></div><div class="row ranges"><button id="rtoday">Today</button><button id="rweek">7 days</button><button id="rall">All time</button></div>'+
- '<details id="transfer"><summary>Review on another computer</summary><p>Keep the file private. It includes response history and dates. Anyone with access to this browser profile or the file can view the report.</p><div id="writeBox"><b>On the practice computer</b><p>Download a copy after practice, or link a new file in a private folder shared with the reviewing computer. Only this browser should write to it.</p><div class="row"><button id="download">Download progress</button><button id="linkFile">Link a new file</button><button id="relink" hidden>Reconnect file</button><button id="unlink" hidden>Disconnect</button></div><p class="sub" id="writerState"></p></div>'+
+ show('<div class="family"><div class="tag">Family review</div><h1 tabindex="-1">Learning progress</h1><div id="source"></div><div id="sharing"></div><div class="row ranges"><button id="rtoday">Today</button><button id="rweek">7 days</button><button id="rall">All time</button></div>'+
+ '<details id="transfer"><summary>File backup and transfer</summary><p>Keep the file private. It includes response history and dates. Anyone with access to this browser profile or the file can view the report.</p><div id="writeBox"><b>On the practice computer</b><p>Download a copy after practice, or link a new file in a private folder shared with the reviewing computer. Only this browser should write to it.</p><div class="row"><button id="download">Download progress</button><button id="linkFile">Link a new file</button><button id="relink" hidden>Reconnect file</button><button id="unlink" hidden>Disconnect</button></div><p class="sub" id="writerState"></p></div>'+
  '<b>On the reviewing computer</b><p>Open that file here. A linked file refreshes while this view is open. For a downloaded copy, open a newer copy after each practice.</p><div class="row"><button class="primary" id="openFile">Open progress file</button><button id="once">Open snapshot</button><input hidden type="file" id="file" accept=".json,application/json"></div><p class="sub">Use desktop Chrome or Edge for linked files. This page does not upload your file to GitHub. Browser storage can be cleared. Keep backups.</p></details>'+
  '<div id="readStatus" role="status"></div><button class="small" id="backLocal" hidden>Return to this browser</button><div id="stats"></div></div>');
  for(let k of ['today','week','all'])on('r'+k,()=>{range=k;refreshDashboard()});
  on('download',download);on('linkFile',connect);on('relink',reconnect);on('unlink',disconnect);on('openFile',openWatch);on('once',()=>$('file').click());$('file').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(f)await readSnapshot(f,null)};
  on('backLocal',()=>{watch=null;report=null;readerStatus='';refreshDashboard();writeNotice()});
  $('openFile').hidden=!window.showOpenFilePicker;$('linkFile').hidden=!window.showSaveFilePicker;
- if(!historyList.length||report)$('transfer').open=true;
+ if(report)$('transfer').open=true;localControls();
  refreshDashboard();writeNotice()
 }
 
@@ -448,6 +466,225 @@ async function queueFile(){
  }
  writing=false
 }
-on('home',menu);on('family',family);on('size',()=>{let big=document.body.classList.toggle('big');$('size').textContent=big?'A−':'A+';$('size').setAttribute('aria-pressed',String(big))});if(location.hash==='#family')family();else menu();restore();
-window.addEventListener('hashchange',()=>{if(location.hash==='#family'&&!demo)family();else if((location.hash==='#preview')!==demo)location.reload();else if(!location.hash)menu()});
+// The only outgoing practice data is an encrypted set of counts, never the local record.
+const relay='',ownerKey='lab.sync.owner.v1',deviceKey='lab.sync.device.v1',hex64=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+const toHex=a=>Array.from(new Uint8Array(a),b=>b.toString(16).padStart(2,'0')).join('');
+const fresh=()=>toHex(crypto.getRandomValues(new Uint8Array(32)));
+async function checksum(s){return toHex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))}
+function stored(k){try{const a=JSON.parse(localStorage.getItem(k));if(hex64(a?.token)&&hex64(a?.key))return a}catch{}return null}
+function retain(k,a){
+ localStorage.setItem(k,JSON.stringify(a));if(stored(k)?.token!==a.token)throw Error()
+}
+function tally(rows){
+ const a=facts(rows);
+ const parts=topics.map((t,i)=>{
+  const list=rows.filter(r=>r.t===i).sort(newest);
+  const selected=list.find(r=>r.done)||list[0];
+  const b=facts(selected?[selected]:[]);
+  return [b.first.length+b.later.length,b.first.length,b.tried.length]
+ });
+ return [1,parts,Math.round(a.ms/60000),total(a.all,'picture'),total(a.all,'listen'),total(a.all,'words'),a.all.filter(p=>p.ask).length]
+}
+function verifyTotals(v){
+ if(!Array.isArray(v)||v.length!==7||v[0]!==1||!Array.isArray(v[1])||v[1].length!==9||
+ !v[1].every(p=>Array.isArray(p)&&p.length===3&&p.every(n=>isCount(n)&&n<=3)&&p[1]<=p[0]&&p[0]<=p[2])||!v.slice(2).every(isCount))throw Error('Invalid summary');
+ return v
+}
+const completed=v=>v[1].filter(p=>p[0]===3).length;
+const sumPart=(v,j)=>v[1].reduce((s,p)=>s+p[j],0);
+function summaryText(v){
+ return 'Math Lab · '+completed(v)+'/9 stories finished · '+sumPart(v,0)+'/27 questions solved · '+v[2]+' min (approx.)\n'+topics.map((t,i)=>t[0]+'  '+v[1][i][0]+'/3').join('\n')
+}
+function renderTotals(v){
+ verifyTotals(v);
+ const [,parts,mins,pics,audio,words,flags]=v;
+ const count=completed(v),done=sumPart(v,0);
+ return '<div class="tag">Paired practice browser</div><h2>'+count+' of 9 stories finished</h2>'+
+ '<div class="progressStrip" aria-hidden="true">'+parts.map(p=>'<i style="--fill:'+Math.round(p[0]*100/3)+'%"></i>').join('')+'</div>'+
+ '<div class="metrics"><div><span>Questions solved</span><strong>'+done+' / 27</strong></div><div><span>First try</span><strong>'+sumPart(v,1)+' / '+sumPart(v,2)+'</strong></div></div>'+
+ parts.map((p,i)=>'<div class="topicLine"><span>'+topics[i][0]+'</span><b>'+(p[0]===3?'✓ Finished':p[2]===0?'Untried':p[0]+' / 3 solved')+'</b></div>').join('')+
+ '<p class="sub">Each story counts once. We use its most recent completed run, or the latest attempt if unfinished. First try includes questions solved with help.</p>'+
+ '<h2>Across all attempts</h2><p>About '+mins+' min of practice · '+flags+' marked for discussion</p><p class="sub">Pictures '+pics+' · Audio '+audio+' · Rephrases '+words+'</p>'
+}
+async function aes(key){
+ if(!hex64(key))throw Error();
+ return crypto.subtle.importKey('raw',Uint8Array.from(key.match(/../g),s=>parseInt(s,16)),'AES-GCM',false,['encrypt','decrypt'])
+}
+async function seal(v,key){
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const bytes=await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(key),new TextEncoder().encode(JSON.stringify(verifyTotals(v))));
+ return btoa(String.fromCharCode(...iv,...new Uint8Array(bytes)))
+}
+async function unseal(s,key){
+ if(typeof s!=='string'||s.length>8192)throw Error();
+ const a=Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ return verifyTotals(JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},await aes(key),a.slice(12)))))
+}
+async function api(path,token,data={}){
+ if(!relay||demo||!hex64(token))throw Error();
+ const r=await fetch(relay+'/'+path,{method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',keepalive:true,signal:AbortSignal.timeout(12000),headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(data)});
+ if(!r.ok)throw Object.assign(Error(),{status:r.status});
+ return r.json()
+}
+let device=demo?null:stored(deviceKey),owner=demo?null:stored(ownerKey),busySync=false,again=false,lastPacket='',syncTimer=0,watchTimer=0,watchVersion=0;
+function syncNote(s){$('syncNote').textContent=s}
+function queuePush(){
+ if(!relay||demo||!device||!localOK||!historyList.length||stored(deviceKey)?.token!==device.token)return;
+ clearTimeout(syncTimer);syncTimer=setTimeout(push,700)
+}
+async function push(){
+ if(busySync){again=true;return}
+ const d=device;
+ if(!d||demo||!localOK||stored(deviceKey)?.token!==d.token)return;
+ const v=tally(loadRows());
+ if(!localOK||!sumPart(v,2)||lastPacket===JSON.stringify(v))return;
+ busySync=true;
+ try{
+  const packet=await seal(v,d.key);
+  if(device!==d)return;
+  await api('save',d.token,{packet});
+  if(device===d){lastPacket=JSON.stringify(v);syncNote('Progress shared with your paired dashboard.')}
+ }catch(e){
+  if(device===d){
+   if(e.status===403){device=null;localStorage.removeItem(deviceKey);syncNote('Pairing ended. Practice still saves here.')}
+   else syncNote('Saved here. Sharing will retry when online.')
+  }
+ }finally{busySync=false;if(again){again=false;queuePush()}}
+}
+function stopWatching(){watchVersion++;clearInterval(watchTimer)}
+function resetHash(){if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
+function promptPair(hash){
+ exitStory();stopWatching();screen='pair';resetHash();
+ const [,token,key]=hash.split('.');
+ if(!relay||demo||!hex64(token)||!hex64(key)||owner||!localOK||device||hash.length!==135){
+  show('<h1 tabindex="-1">Pairing unavailable</h1><p>Use the original practice browser. If already linked, disconnect in Family before pairing again.</p>');return
+ }
+ show('<div class="tag">Math Lab</div><h1 tabindex="-1">Share your progress?</h1><p>Only connect if a parent sent this link.</p><div class="card"><p>Share past and future totals from this browser, including time and hints.</p><p class="sub">Answers and reflections stay here. Stop sharing anytime in Family.</p><div class="row"><button id="acceptPair" class="primary">Connect</button><button id="declinePair">Keep private</button></div><p role="status" id="pairMsg"></p></div>');
+ on('declinePair',menu);
+ on('acceptPair',async()=>{
+  const b=$('acceptPair'),m=$('pairMsg');b.disabled=true;$('declinePair').disabled=true;
+  try{
+   const next={token:fresh(),key};
+   if(stored(deviceKey)||stored(ownerKey))throw Error();localStorage.setItem('lab.probe','1');localStorage.removeItem('lab.probe');
+   await api('join',token,{writer:await checksum(next.token)});
+   retain(deviceKey,next);device=next;lastPacket='';
+   menu();syncNote('Connected. Progress totals are shared with your family.');queuePush()
+  }catch(e){m.textContent=e.status===403?'This link expired or was used. Ask for a new one.':'Could not connect. Check the connection and try a new link.';b.disabled=false;if($('declinePair'))$('declinePair').disabled=false}
+ })
+}
+async function copyPlain(value,target){
+ try{await navigator.clipboard.writeText(value);target.textContent='Copied. Paste it into a private message.'}
+ catch{target.textContent='Select and copy this text privately.';const field=document.createElement('textarea');field.readOnly=true;field.value=value;target.append(field);field.focus();field.select()}
+}
+function copySummary(){copyPlain(summaryText(tally(historyList)),$('copyResult'))}
+function openSetup(){
+ exitStory();stopWatching();screen='setup';
+ if(device||demo){menu();return}
+ show('<div class="family"><div class="tag">Setup · Parent device</div><h1 tabindex="-1">Connect a dashboard</h1><p>Keep this browser private. Its access key stays here unless you copy it.</p><button id="prepare">Prepare this browser</button><p id="setupResult" role="status"></p></div>');
+ on('prepare',async()=>{
+  try{
+   if(!owner){const next=stored(ownerKey)||{token:fresh(),key:fresh()};retain(ownerKey,next);owner=next}
+   const hash=await checksum(owner.token);
+   $('setupResult').textContent='Public verification hash for the service administrator · '+hash;
+  }catch{$('setupResult').textContent='Allow browser storage and try again.'}
+ })
+}
+
+function openRemote(){
+ exitStory();stopWatching();screen='remote';report=null;watch=null;notice();
+ if(!owner||demo||!relay){family();return}
+ const session=watchVersion;
+ show('<div class="family"><div class="tag">Family · All time</div><h1 tabindex="-1">Learning progress</h1><p class="sub" id="lastCheck" role="status">Checking for updates…</p><div class="row"><button id="refresh">Refresh</button><button id="newLink" class="primary" hidden>Pair a browser</button></div><div id="inviteBox" hidden class="card"><b>One-time practice link</b><p>Send privately to the learner. Open it in the same browser used for practice and choose Connect. The link expires in 30 minutes.</p><button id="copyInvite" class="primary">Copy link</button> <button id="cancelInvite">Cancel link</button><div id="copyNote" class="sub" role="status"></div></div><div id="remoteData"></div><details id="manage"><summary>Manage access</summary><p>Keep the dashboard key private. It gives full access on another device. Save it before clearing site data.</p><button id="backupOwner">Copy dashboard key</button><p id="backupNote" role="status"></p><p>Disconnecting blocks future updates. Erasing also removes the encrypted summary from the service. Local practice stays on the original computer.</p><div class="row"><button id="revokeDevice">Disconnect practice browser</button><button id="deleteCloud">Erase shared summary</button></div><p id="operation" role="status"></p></details><p class="sub">Only the connected browser’s totals appear here. No names, exact dates, individual answers or reflections are shared.</p><button id="browseHere">Local records on this device</button></div>');
+ let running=false,revision=-1,invite='',lastResult=null;
+ const active=()=>watchVersion===session&&screen==='remote';
+ async function refresh(){
+  if(running||!active()||document.hidden)return;
+  running=true;
+  try{
+   const res=await api('read',owner.token);
+   if(!active())return;
+   const data=res.packet?await unseal(res.packet,owner.key):null;
+   if(!active())return;
+   if(!res.expires||res.expires<Date.now()){$('inviteBox').hidden=true;invite='';$('copyNote').textContent=''}
+   $('newLink').hidden=!!res.paired;if(res.paired){invite='';$('inviteBox').hidden=true}
+   $('revokeDevice').disabled=!res.paired&&!res.expires;
+   $('deleteCloud').disabled=!res.paired&&!res.packet&&!res.expires;
+   $('lastCheck').textContent=(res.paired?'Connected':'No practice browser connected')+' · Checked '+new Date().toLocaleTimeString()+' · Auto-refresh every 30 seconds';
+   if(res.revision!==revision||!!res.paired!==lastResult){
+    revision=res.revision;lastResult=!!res.paired;
+    $('remoteData').innerHTML=data?((!res.paired?'<p class="callout">Last shared totals. Updates are paused.</p>':'')+renderTotals(data)):'<p class="card">'+(res.paired?'Waiting for the first practice update.':'Pair the practice browser to see its existing progress here.')+'</p>'
+   }
+  }catch(e){if(active())$('lastCheck').textContent=e.status===403?'This dashboard key is not authorized.':'Update unavailable. Any totals below are from the last successful check.'}
+  finally{running=false}
+ }
+ on('refresh',refresh);
+ on('newLink',async()=>{
+  $('newLink').disabled=true;
+  try{
+   const token=fresh();await api('invite',owner.token,{invite:await checksum(token)});
+   if(!active())return;
+   invite=location.origin+location.pathname+'#join.'+token+'.'+owner.key;
+   $('inviteBox').hidden=false;$('copyNote').textContent='';
+   $('newLink').textContent='Replace link'
+  }catch{if(active())$('lastCheck').textContent='Unable to create a link. Try again.'}
+  finally{if(active())$('newLink').disabled=false}
+ });
+ on('copyInvite',()=>{if(invite)copyPlain(invite,$('copyNote'))});
+ on('backupOwner',async()=>{if(confirm('Only copy on a private device. This key gives full dashboard access.')){const pair=owner.token+'.'+owner.key;copyPlain(pair+'.'+(await checksum(pair)).slice(0,16),$('backupNote'))}});
+ async function change(path,message){
+  if(message&&!confirm(message))return;
+  try{await api(path,owner.token);if(active())openRemote()}
+  catch{if(active())$('lastCheck').textContent='Change could not be verified. Refresh and check.'}
+ }
+ on('cancelInvite',()=>change('cancel'));
+ on('revokeDevice',()=>change('stop','Stop sharing and cancel any unused link?'));
+ on('deleteCloud',()=>change('erase','Erase the cloud summary and disconnect? This cannot be undone.'));
+ on('browseHere',family);
+ watchTimer=setInterval(refresh,30000);refresh()
+}
+function localControls(){
+ if(demo)return;
+ const box=$('sharing');
+ if(!box)return;
+ box.hidden=!!report;
+ box.innerHTML=(historyList.some(r=>facts([r]).tried.length)?'<button id="copySummary">Copy progress summary</button><p id="copyResult" class="sub" role="status"></p>':'')+
+ (device?'<p class="sub">Sharing encrypted totals with the paired dashboard.</p><button id="disconnectHere">Stop sharing</button>':
+ owner&&relay?'<button class="primary" id="remote">Open paired dashboard</button>':relay?'<details><summary>Already have a dashboard key?</summary><p>Use this only on a parent device. Practice links open directly.</p><input type="password" id="ownerInput" autocomplete="off" aria-label="Private dashboard key"><button id="useKey">Open dashboard</button><p id="keyNote" role="status"></p></details>':'');
+ if($('copySummary'))on('copySummary',copySummary);
+ if(device)on('disconnectHere',()=>{if(confirm('Stop sharing future progress from this browser?')){
+   localStorage.removeItem(deviceKey);device=null;lastPacket='';syncNote('Sharing stopped. Practice stays here.');family()
+ }});
+ else if(owner&&relay)on('remote',openRemote);
+ else if(relay)on('useKey',async()=>{
+  const code=$('ownerInput').value.trim();$('ownerInput').value='';
+  const [token,key,check]=code.split('.');
+  try{
+   if(code.length!==146||!hex64(token)||!hex64(key)||check!==(await checksum(token+'.'+key)).slice(0,16))throw Error();
+   const res=await api('read',token);if(res.packet)await unseal(res.packet,key);
+   retain(ownerKey,{token,key});owner={token,key};openRemote()
+  }catch{if($('keyNote'))$('keyNote').textContent='Could not open the dashboard. Check the key and connection.'}
+ })
+}
+function route(){
+ if((location.hash==='#preview')!==demo){location.reload();return}
+ if(location.hash.startsWith('#join.'))return promptPair(location.hash);
+ if(location.hash==='#setup')return openSetup();
+ if(location.hash==='#family')return showFamily();
+ menu()
+}
+function showFamily(){if(owner&&relay&&!demo)openRemote();else family()}
+window.addEventListener('hashchange',route);
+window.addEventListener('online',queuePush);
+window.addEventListener('pagehide',()=>{if(device&&!demo)push()});
+window.addEventListener('storage',e=>{
+ if(e.key===deviceKey||e.key===ownerKey||e.key===null){
+  if(demo)return;device=stored(deviceKey);owner=stored(ownerKey);lastPacket='';if(screen==='remote'||screen==='family')showFamily();
+  if(!device)syncNote('')
+ }
+});
+setInterval(()=>{if(!document.hidden&&device)queuePush()},30000);
+on('home',()=>{if(!demo)resetHash();menu()});on('family',showFamily);
+on('size',()=>{let big=document.body.classList.toggle('big');$('size').textContent=big?'A−':'A+';$('size').setAttribute('aria-pressed',String(big))});
+route();restore();
+if(device&&!demo){syncNote('Sharing progress totals with your paired dashboard.');queuePush()}
 </script></html>
