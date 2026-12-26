@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://practice-sync.notebook-9ly4u5rde.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Math Lab · Winter</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#172f40;font:1.22rem/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}body.big{font-size:1.52rem}main{max-width:760px;margin:auto;padding:20px clamp(14px,4vw,36px) 44px}
@@ -467,7 +467,7 @@ async function queueFile(){
  writing=false
 }
 // The only outgoing practice data is an encrypted set of counts, never the local record.
-const relay='',ownerKey='lab.sync.owner.v1',deviceKey='lab.sync.device.v1',hex64=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+const relay='https://practice-sync.notebook-9ly4u5rde.workers.dev',ownerKey='lab.sync.owner.v1',deviceKey='lab.sync.device.v1',hex64=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const toHex=a=>Array.from(new Uint8Array(a),b=>b.toString(16).padStart(2,'0')).join('');
 const fresh=()=>toHex(crypto.getRandomValues(new Uint8Array(32)));
 async function checksum(s){return toHex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))}
