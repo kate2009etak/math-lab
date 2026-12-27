@@ -75,6 +75,69 @@ textarea{min-height:100px}
 .pick{display:inline-block;padding:.12em .42em;margin:3px 0;border-radius:6px}
 .pick.try{background:#fbeadc;color:#83371a}.pick.right,.lesson{background:#d9f2e7;color:#055b4c}
 .lesson{padding:14px;border-radius:10px}
+#arcade main{max-width:790px;margin:auto;padding:18px clamp(14px,4vw,36px) 50px}
+#arcade header,#arcade .row,#arcade .nav,#arcade .track,#arcade .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#arcade header,#arcade .nav,#arcade .top{justify-content:space-between}
+#arcade header{font-size:17px}
+#arcade header b{display:flex;align-items:center;gap:9px}
+#arcade .logo{border-radius:9px;background:#174c47;display:inline-grid;place-items:center;width:36px;height:36px;color:#ffdb7a;font-size:24px}
+#arcade button,#arcade input{font:inherit;color:inherit;border-radius:13px;min-height:48px;border:1.5px solid #92afaa;background:#fffefa;padding:.55em .92em;line-height:1.35}
+#arcade button{cursor:pointer;font-weight:610}
+#arcade button:disabled{cursor:default;opacity:.65}
+#arcade button:hover:enabled{background:#ebf6f0;border-color:#145f57}
+#arcade button:focus-visible,#arcade input:focus-visible{outline:4px solid #d6831f;outline-offset:3px}
+#arcade button.primary{background:#096156;color:white;border-color:#096156}
+#arcade button.primary:hover:enabled{background:#104c45}
+#arcade button[aria-pressed=true]{background:#d4efe7;border-color:#166153}
+#arcade button.small,#arcade .tools button{font-size:.82em}
+#arcade header button{font-size:16px!important;min-height:41px}
+#arcade h1,#arcade h2,#arcade p{margin:0}
+#arcade h1{font-size:1.62em;line-height:1.18;text-wrap:balance}
+#arcade h1:focus,#arcade h2:focus{outline:none}
+#arcade h2{font-size:1.14em;line-height:1.4;margin:16px 0 12px;text-wrap:pretty}
+#arcade .track{margin:18px 0;gap:8px}
+#arcade .track i{flex:1;height:8px;border-radius:4px;background:#d3dfda}
+#arcade .track .past{background:#21786b}
+#arcade .track .now{background:#e09b29}
+#arcade .track i:nth-child(2n+3){margin-left:8px}
+#arcade .kicker{font-size:.71em;letter-spacing:.09em;text-transform:uppercase;color:#26675e;font-weight:750;margin-bottom:8px}
+#arcade .art{width:105px;flex-shrink:0;display:block}
+#arcade .top>div{flex:1;min-width:155px}
+#arcade .card{padding:clamp(17px,3.2vw,28px);background:#fffefa;border:1px solid #d4ddd6;border-radius:22px;box-shadow:0 4px 0 #e0e5da;margin:15px 0 19px}
+#arcade .tools{gap:8px;margin-top:14px}
+#arcade .tools button{padding:.6em .78em}
+#arcade .question p+p{margin-top:6px}
+#arcade .options{display:grid;gap:9px}
+#arcade .options button{text-align:left;display:flex;align-items:center;gap:14px}
+#arcade .options b{font-size:.78em;width:1.9em;line-height:1.9em;flex-shrink:0;text-align:center;background:#edf1e8;border-radius:8px;color:#326355}
+#arcade .options .right{background:#dff6ea;border-color:#0a715b;opacity:1}
+#arcade .options .again{border-color:#aa6b12;background:#fff6df}
+#arcade .note:not(:empty),#arcade .tip:not(:empty){background:#fff1d0;padding:13px 16px;border-radius:12px;border-left:4px solid #c98626;margin-top:16px}
+#arcade .note.yes,#arcade .tip:not(:empty){background:#e4f4ed;border-color:#168575}
+#arcade .tip:not(:empty){font-size:.94em}
+#arcade .nav{margin-top:18px}
+#arcade .sub,#arcade footer{font-size:.81em;color:#486169}
+#arcade footer{margin-top:22px}
+#arcade .picture{max-width:480px;margin:auto}
+#arcade .picture svg{width:100%;display:block;margin-top:15px}
+#arcade .picture text{font:18px 'Segoe UI',Arial,sans-serif;fill:#17343b;font-weight:600}
+#arcade .picture .mini{font-size:15px}
+#arcade input{width:5em;background:#fff;min-height:50px;text-align:center;font-weight:700}
+#arcade input:disabled{opacity:1;background:#e2f3ec}
+#arcade .scores{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+#arcade .scores label{font-size:.85em;font-weight:600}
+#arcade .scores input{width:100%;margin-top:5px}
+#arcade form{margin:14px 0 0}
+#arcade .quiet{color:#115750}
+#arcade .end{margin-top:24px}
+#arcade [hidden]{display:none!important}
+#arcade #voiceStatus{font-size:.82em}
+#arcade #voiceStatus:not(:empty){margin-top:10px}
+#arcade .finishList{list-style:none;padding:0}
+#arcade .finishList li{padding:10px;border-bottom:1px solid #d6e1dc}
+#arcade .finishList b{color:#126055}
+
+#day3{margin-top:12px;margin-bottom:12px}#arcade #listen{background:#096156;color:white}#arcade .track{display:flex;flex-wrap:nowrap}#arcade #dayScope{margin-top:20px}#arcade .art{max-width:24%}#arcade .scores input{padding-inline:3px}#arcade .options button:disabled{opacity:.85}@media(max-width:490px){#arcade .art{width:72px}#arcade .tools button{padding:9px}#arcade h1{font-size:1.32em}#arcade .card{padding:15px}#arcade .row{gap:7px}}
 </style>
 <main><nav><b><svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#086a63"/><path d="M8 18H28M18 8V28" stroke="white" stroke-width="4"/><circle cx="25" cy="11" r="4" fill="#ffc55c"/></svg>Math Lab</b><div class="row"><button id="size" aria-label="Larger text" aria-pressed="false">A+</button><button id="home">Topics</button><button id="family">Family</button></div></nav>
 <div id="status" role="status"></div><div id="syncNote"></div><section id="screen"></section><div role="status" id="sound"></div></main>
@@ -418,14 +481,14 @@ function shareMode(){
 }
 function consentCard(){
  if(demo||!device||shareMode())return '';
- return '<section class="coachChoice"><b>Help your family see your steps?</b><p>Share past and future answer choices, tries, time, help used and quick checks with your paired family. Your feelings stay here.</p><div class="row"><button id="shareSteps">Share question details</button><button id="onlyCounts">Keep totals only</button></div><small>Change this anytime in Family.</small></section>'
+ return '<section class="coachChoice"><b>Help your family see your steps?</b><p>Share past and future answer choices, submitted numbers, tries, time, help used and quick checks with your paired family. Your feelings stay here.</p><div class="row"><button id="shareSteps">Share question details</button><button id="onlyCounts">Keep totals only</button></div><small>Change this anytime in Family.</small></section>'
 }
 function selectScope(scope){
  const d=stored(deviceKey);
  if(!d||d.token!==device?.token)return;
  try{
   const next={token:d.token,key:d.key,scope};retain(deviceKey,next);device=next;
-  lastPacket='';syncNote(historyList.some(r=>facts([r]).tried.length)?'Updating your sharing choice…':scope==='details'?'Question sharing is on.':'Sharing totals only.');
+  lastPacket='';syncNote(arcade.hasData()||historyList.some(r=>facts([r]).tried.length)?'Updating your sharing choice…':scope==='details'?'Question sharing is on.':'Sharing totals only.');
   if(screen==='family')family();else menu();
   queuePush()
  }catch{syncNote('Could not save this choice. Try again in Family.')}
@@ -465,6 +528,7 @@ function validDetails(a,parts){
 function packetFor(rows){
  const v=tally(rows);
  if(shareMode()==='details'){v[0]=2;v.push(detailRows(rows))}
+ if(arcade.hasData()){if(!v[7])v.push(null);v[0]=3;v.push(arcade.packet(!!v[7]))}
  return v
 }
 function isMiss(p,n){return !!p?.[1]&&Number(p[0][0])!==question(n)[5]}
@@ -601,9 +665,9 @@ function tick(action=false){
 }
 function resetClock(){lastAction=lastBeat=performance.now()}
 function flush(){if(current){tick();persist()}}
-function exitStory(){flush();current=null;paused=false;quiet()}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(current&&!paused&&screen==='story'){let n=performance.now();current.parts[Math.min(step,2)].ms+=Math.round(Math.max(0,Math.min(n,lastAction+75000)-lastBeat));lastBeat=n;persist()}quiet()}else resetClock()});
-for(let e of ['pointerdown','keydown','wheel'])document.addEventListener(e,()=>tick(true),{passive:true});
+function exitStory(){if(screen==='arcade')arcade.leave();flush();current=null;paused=false;quiet()}
+document.addEventListener('visibilitychange',()=>{if(screen==='arcade')arcade.visibility();if(document.hidden){if(current&&!paused&&screen==='story'){let n=performance.now();current.parts[Math.min(step,2)].ms+=Math.round(Math.max(0,Math.min(n,lastAction+75000)-lastBeat));lastBeat=n;persist()}quiet()}else resetClock()});
+for(let e of ['pointerdown','keydown','wheel'])document.addEventListener(e,()=>screen==='arcade'?arcade.pulse():tick(true),{passive:true});
 window.addEventListener('pagehide',flush);
 window.addEventListener('pageshow',resetClock);
 window.addEventListener('storage',e=>{if(!demo&&e.key?.startsWith(prefix)&&!current){historyList=loadRows();if(screen==='home')menu();else if(screen==='family'&&!report)family()}});
@@ -625,7 +689,7 @@ function menu(){
  let last=unfinished[0];
  let next=last?last.parts.findIndex((p,i)=>!p.answers.includes(topics[last.t][4][i][5])):0;
  const choices=[1,2].map(n=>'<button id="set'+n+'" aria-pressed="'+(n===chosenSet)+'">Set '+n+' · '+(n===1?'Warm-up':'Game day')+'</button>').join('');
- show('<div class="tag">Winter practice</div><div class="sets">'+choices+'</div>'+
+ show('<div class="tag">Winter practice</div><div class="sets">'+choices+'</div>'+arcade.banner()+
  '<h1 tabindex="-1">'+(game?'Game day':'Pick a story.')+'</h1><p>'+(game?'Pick one story. What do you need to find out?':'One question at a time. Take a break whenever you want.')+'</p>'+
  (last?'<button class="resume" id="resume">Continue · '+topics[last.t][0]+' <span>Part '+(next+1)+' of 3 →</span></button>':'')+
  consentCard()+reviewPrompt()+'<div id="menu">'+list.map(i=>{const t=topics[i];return '<button id="t'+i+'">'+icon(i)+'<div>'+t[0]+'<span>'+t[1]+'</span>'+(unfinished.some(r=>r.t===i)?'<small>Continue →</small>':historyList.some(r=>r.t===i&&r.done)?'<small>✓ Practiced</small>':'')+'</div></button>'}).join('')+'</div>'+
@@ -633,6 +697,7 @@ function menu(){
  (!game&&finished===splitAt?'<button class="primary" id="goGame">Try Set 2 · Game day →</button>':'')+
  '<div class="footnote">Progress saves in this browser. Use the same browser profile each time. Open Family to review your progress.</div>');
  
+ on('day3',arcade.open);
  if($('shareSteps'))on('shareSteps',()=>selectScope('details'));
  if($('onlyCounts'))on('onlyCounts',()=>selectScope('totals'));
  if($('quick'))on('quick',()=>startCheck(false));
@@ -709,7 +774,7 @@ function review(rows){
  let latest=topics.map((_,i)=>rows.find(r=>r.t===i));
  let priority=latest.filter(Boolean).filter(r=>facts([r]).all.some(p=>p.ask)).sort(newest)[0]||latest.filter(Boolean).filter(r=>!r.done||facts([r]).later.length).sort(newest)[0]||latest.filter(Boolean).sort(newest).pop();
  let cards=[['Active time',duration(a.ms)],['Stories finished',completed(summary)+' / '+topics.length],['First try',a.first.length+' / '+a.tried.length],['After retry',a.later.length]];
- $('stats').innerHTML='<div class="metrics">'+cards.map(([k,v])=>'<div><span>'+k+'</span><strong>'+v+'</strong></div>').join('')+'</div>'+
+ $('stats').innerHTML=(!report&&range==='all'&&arcade.hasData()?arcade.report(arcade.packet(true)):'')+'<div class="tag">Sets 1 &amp; 2</div>'+'<div class="metrics">'+cards.map(([k,v])=>'<div><span>'+k+'</span><strong>'+v+'</strong></div>').join('')+'</div>'+
  '<p class="sub">'+a.tried.length+(a.tried.length===1?' question':' questions')+' attempted · '+(a.tried.length-a.first.length-a.later.length)+' still open · '+a.first.filter(p=>p.before).length+' first-try successes with help requested beforehand</p>'+
  '<div class="supports"><b>Support requests</b><br>Audio '+total(a.all,'listen')+' &nbsp; · &nbsp; Pictures '+total(a.all,'picture')+' &nbsp; · &nbsp; Rephrases '+total(a.all,'words')+'</div>'+
  (flags.length?'<div class="callout"><b>Questions to discuss</b>'+flags.map(p=>'<div>'+dateText(p.r.at)+' · '+topics[p.r.t][0]+' · Part '+(p.j+1)+'</div>').join('')+'</div>':'')+
@@ -738,7 +803,7 @@ function family(){
  stopWatching();
  exitStory();screen='family';range='all';notice();
  show('<div class="family"><div class="tag">Family review</div><h1 tabindex="-1">Learning progress</h1><div id="source"></div><div id="sharing"></div><div class="row ranges"><button id="rtoday">Today</button><button id="rweek">7 days</button><button id="rall">All time</button></div>'+
- '<details id="transfer"><summary>File backup and transfer</summary><p>Keep the file private. It includes response history and dates. Anyone with access to this browser profile or the file can view the report.</p><div id="writeBox"><b>On the practice computer</b><p>Download a copy after practice, or link a new file in a private folder shared with the reviewing computer. Only this browser should write to it.</p><div class="row"><button id="download">Download progress</button><button id="linkFile">Link a new file</button><button id="relink" hidden>Reconnect file</button><button id="unlink" hidden>Disconnect</button></div><p class="sub" id="writerState"></p></div>'+
+ '<details id="transfer"><summary>File backup and transfer · Sets 1 &amp; 2 only</summary><p>Keep the file private. It includes response history and dates. Anyone with access to this browser profile or the file can view the report.</p><div id="writeBox"><b>On the practice computer</b><p>Download a copy after practice, or link a new file in a private folder shared with the reviewing computer. Only this browser should write to it.</p><div class="row"><button id="download">Download progress</button><button id="linkFile">Link a new file</button><button id="relink" hidden>Reconnect file</button><button id="unlink" hidden>Disconnect</button></div><p class="sub" id="writerState"></p></div>'+
  '<b>On the reviewing computer</b><p>Open that file here. A linked file refreshes while this view is open. For a downloaded copy, open a newer copy after each practice.</p><div class="row"><button class="primary" id="openFile">Open progress file</button><button id="once">Open snapshot</button><input hidden type="file" id="file" accept=".json,application/json"></div><p class="sub">Use desktop Chrome or Edge for linked files. This page does not upload your file to GitHub. Browser storage can be cleared. Keep backups.</p></details>'+
  '<div id="readStatus" role="status"></div><button class="small" id="backLocal" hidden>Return to this browser</button><div id="stats"></div></div>');
  for(let k of ['today','week','all'])on('r'+k,()=>{range=k;refreshDashboard()});
@@ -865,6 +930,10 @@ function tally(rows){
  return [1,parts,Math.round(a.ms/60000),total(a.all,'picture'),total(a.all,'listen'),total(a.all,'words'),a.all.filter(p=>p.ask).length]
 }
 function verifyTotals(v){
+ if(Array.isArray(v)&&v[0]===3){
+  if(v.length!==9||!arcade.validPacket(v[8],v[7]!==null))throw Error('Invalid Day 3 summary');
+  verifyTotals(v[7]===null?[1,...v.slice(1,7)]:[2,...v.slice(1,8)]);return v
+ }
  if(!Array.isArray(v)||!((v.length===7&&v[0]===1)||(v.length===8&&v[0]===2))||!Array.isArray(v[1])||![splitAt,topics.length].includes(v[1].length)||
  !v[1].every(p=>Array.isArray(p)&&p.length===3&&p.every(n=>isCount(n)&&n<=3)&&p[1]<=p[0]&&p[0]<=p[2])||!v.slice(2,7).every(isCount)||(v[0]===2&&!validDetails(v[7],v[1])))throw Error('Invalid summary');
  return v
@@ -872,7 +941,7 @@ function verifyTotals(v){
 const completed=v=>v[1].filter(p=>p[0]===3).length;
 const sumPart=(v,j)=>v[1].reduce((s,p)=>s+p[j],0);
 function summaryText(v){
- return 'Math Lab · '+completed(v)+'/'+topics.length+' stories finished · '+sumPart(v,0)+'/'+(3*topics.length)+' questions solved · '+v[2]+' min (approx.)\n'+topics.map((t,i)=>t[0]+'  '+v[1][i][0]+'/3').join('\n')
+ return (v[8]?'Day 3 · '+v[8][0]+'/6 solved\n':'')+'Math Lab · '+completed(v)+'/'+topics.length+' stories finished · '+sumPart(v,0)+'/'+(3*topics.length)+' questions solved · '+v[2]+' min (approx.)\n'+topics.map((t,i)=>t[0]+'  '+v[1][i][0]+'/3').join('\n')
 }
 function renderTotals(v){
  verifyTotals(v);
@@ -889,9 +958,9 @@ function renderTotals(v){
   '<div class="metrics"><div><span>Questions solved</span><strong>'+sum(0)+' / '+(3*n)+'</strong></div><div><span>First try</span><strong>'+(sum(2)?sum(1)+' / '+sum(2):'—')+'</strong></div></div>'+
   '<details><summary>Story details</summary>'+lines+'</details>'+familyReview(v[7],offset,end))
  }
- return familyLead(v[7])+group(splitAt,topics.length,'Set 2 · Game day')+group(0,splitAt,'Set 1 · Warm-up')+
+ return arcade.report(v[8])+familyLead(v[7])+group(splitAt,topics.length,'Set 2 · Game day')+group(0,splitAt,'Set 1 · Warm-up')+
  '<p class="sub">Each story counts once. We use the most recent completed run, or the latest attempt if unfinished. First try includes questions solved with help.</p>'+
- '<h2>Across all attempts'+(old?' · Set 1':'')+'</h2><p>About '+mins+' min of practice · '+flags+' marked for discussion</p><p class="sub">Pictures '+pics+' · Audio '+audio+' · Rephrases '+words+'</p>'+(v[7]?'<p class="sub">Active time includes feedback and excludes long idle periods. First-choice timing is available for new questions. Long paths show the first 11 choices and the last. Quick checks are scored separately. Audio counts requests.</p>':'')
+ '<h2>Across all attempts'+(old?' · Set 1':' · Sets 1 & 2')+'</h2><p>About '+mins+' min of practice · '+flags+' marked for discussion</p><p class="sub">Pictures '+pics+' · Audio '+audio+' · Rephrases '+words+'</p>'+(v[7]?'<p class="sub">Active time includes feedback and excludes long idle periods. First-choice timing is available for new questions. Long paths show the first 11 choices and the last. Quick checks are scored separately. Audio counts requests.</p>':'')
 }
 async function aes(key){
  if(!hex64(key))throw Error();
@@ -916,7 +985,7 @@ async function api(path,token,data={}){
 let device=demo?null:stored(deviceKey),owner=demo?null:stored(ownerKey),busySync=false,again=false,lastPacket='',syncTimer=0,watchTimer=0,watchVersion=0;
 function syncNote(s){$('syncNote').textContent=s}
 function queuePush(){
- if(!relay||demo||!device||!localOK||!historyList.length||stored(deviceKey)?.token!==device.token)return;
+ if(!relay||demo||!device||!localOK||(!historyList.length&&!arcade.hasData())||stored(deviceKey)?.token!==device.token)return;
  clearTimeout(syncTimer);syncTimer=setTimeout(push,700)
 }
 async function push(){
@@ -924,13 +993,13 @@ async function push(){
  const d=device;
  if(!d||demo||!localOK||stored(deviceKey)?.token!==d.token)return;
  const v=packetFor(loadRows());
- if(!localOK||!sumPart(v,2)||lastPacket===JSON.stringify(v))return;
+ if(!localOK||(!sumPart(v,2)&&!v[8])||lastPacket===JSON.stringify(v))return;
  busySync=true;
  try{
   const packet=await seal(v,d.key);
-  if(device!==d||stored(deviceKey)?.token!==d.token||(v[0]===2&&shareMode()!=='details'))return;
+  if(device!==d||stored(deviceKey)?.token!==d.token||(v[7]&&shareMode()!=='details'))return;
   await api('save',d.token,{packet});
-  if(device===d){lastPacket=JSON.stringify(v);syncNote(v[0]===2?'Question details shared with your family.':'Progress totals shared with your family.')}
+  if(device===d){lastPacket=JSON.stringify(v);syncNote(v[7]?'Question details shared with your family.':'Progress totals shared with your family.')}
  }catch(e){
   if(device===d){
    if(e.status===403){device=null;localStorage.removeItem(deviceKey);syncNote('Pairing ended. Practice still saves here.')}
@@ -1035,7 +1104,7 @@ function localControls(){
  if(!box)return;
  box.hidden=!!report;
  box.innerHTML=(historyList.some(r=>facts([r]).tried.length)?'<button id="copySummary">Copy progress summary</button><p id="copyResult" class="sub" role="status"></p>':'')+
- (device?'<div class="coachChoice"><b>'+(shareMode()==='details'?'Sharing encrypted question details':'Sharing encrypted totals only')+'</b><p>Details include past and future choices, time, help used and quick checks. Totals only replaces the shared details after the next successful sync.</p><div class="row"><button id="changeMode">'+(shareMode()==='details'?'Switch to totals only':'Share question details')+'</button><button id="disconnectHere">Stop sharing</button></div></div>':
+ (device?'<div class="coachChoice"><b>'+(shareMode()==='details'?'Sharing encrypted question details':'Sharing encrypted totals only')+'</b><p>Details include past and future choices, submitted numbers, time, help used and quick checks. Totals only replaces the shared details after the next successful sync.</p><div class="row"><button id="changeMode">'+(shareMode()==='details'?'Switch to totals only':'Share question details')+'</button><button id="disconnectHere">Stop sharing</button></div></div>':
  owner&&relay?'<button class="primary" id="remote">Open paired dashboard</button>':relay?'<details><summary>Already have a dashboard key?</summary><p>Use this only on a parent device. Practice links open directly.</p><input type="password" id="ownerInput" autocomplete="off" aria-label="Private dashboard key"><button id="useKey">Open dashboard</button><p id="keyNote" role="status"></p></details>':'');
  if($('copySummary'))on('copySummary',copySummary);
  if(device)on('changeMode',()=>selectScope(shareMode()==='details'?'totals':'details'));
@@ -1053,21 +1122,276 @@ function localControls(){
   }catch{if($('keyNote'))$('keyNote').textContent='Could not open the dashboard. Check the key and connection.'}
  })
 }
+const arcade=(()=>{
+// The first run is resumable. Optional replays never replace it.
+const items=[
+{name:'The game card',facts:['You spent $23 at the arcade.','That includes a one-time $5 card fee.','Each game cost $3.'],ask:'Which amount tells you what you spent on games alone?',simple:['The $23 paid for the card and the games.','The card cost $5.'],alt:'Which expression removes the card fee?',options:['$23 + $5','$23 − $5','$23 ÷ 3'],key:1,
+hint:'Imagine a receipt with two lines. Cover the card fee. Which part of the bill stays visible?',
+miss:['The fee is already in the total. Adding it would count it twice.','','Before dividing, check whether every dollar paid for games.'],
+why:'You separated the two parts of the bill. The card cost five dollars, so eighteen dollars went to games.'},
+{name:'One more game?',facts:['You have $25 today.','A new card costs $5 once. Each game costs $3.'],ask:'How many games can you play at most?',simple:['Start with $25. Buy the $5 card.','Spend the rest in groups of $3.'],alt:'How many whole games fit your budget?',unit:'games',key:6,
+hint:'Set aside the card fee first. Then make groups of three dollars. Leftover money can be okay.',
+miss:{7:'Seven games cost $21. Add the card fee. Does the bill still fit?',8:'Eight games cost $24 before the card fee. Count the card too.',20:'That is the money left in dollars. Each game needs three of those dollars.',5:'Try paying for one more game. Would you still be within $25?'},
+next:'There is $20 for games. Look for the biggest multiple of 3 that fits.',why:'Six games cost $18. Add $5 for the card and you spend $23. The last $2 cannot buy another game.'},
+{name:'Build a badge',facts:['A badge uses 2 bolts for every 3 stars.'],ask:'Which pair means the same thing as 2 to 3?',simple:['One group has 2 bolts and 3 stars.','Make two identical groups.'],alt:'How many of each symbol will you have?',options:['4 bolts and 5 stars','6 bolts and 4 stars','4 bolts and 6 stars'],key:2,
+hint:'Imagine making an exact copy of the badge. Count both colors again. What happens to each count?',
+miss:['Adding two to both numbers keeps the gap. Try making two complete groups.','Check the order. Which symbol has the smaller count in each group?',''],
+why:'You doubled both counts. Two groups give four bolts and six stars. The mix stays the same.'},
+{name:'The big sign',facts:['The sign has 20 symbols in all.','For every 2 bolts, there are 3 stars.'],ask:'How many of the 20 symbols are bolts?',simple:['Make groups with 2 bolts and 3 stars.','Fill 20 spaces with these groups.'],alt:'Count only the bolts. How many are there?',unit:'bolts',key:8,
+hint:'First find the size of one whole group. The total counts both types of symbols. Then count the bolts in each group.',
+miss:{4:'Four counts the groups. How many bolts are in each group?',12:'That counts the stars. Check how many of the twenty spaces are left for bolts.',10:'Half would mean equal numbers of each symbol. Which symbol appears less often?',2:'Two bolts go in one group. How many groups fill the whole sign?',5:'Five is the size of one group. How many groups fit into twenty?'},
+next:'Each group has 5 symbols. There are 4 groups. Count 2 bolts in every group.',why:'Twenty spaces hold four groups of five. Each group has two bolts. That gives eight bolts and twelve stars.'},
+{name:'The score screen',facts:['You played 3 rounds of pinball.','Your mean score was 12 points.'],ask:'Which statement has to be true?',simple:['Imagine sharing all the points equally.','Each of the 3 rounds would get 12.'],alt:'What do you know for sure?',options:['The total was 36 points.','One round scored exactly 12.','The total was 15 points.'],key:0,
+hint:'Picture three equal piles of twelve. The mean tells you the size of an equal share. The real piles could have different sizes.',
+miss:['','Try scores of 10, 11 and 15. Could they have a mean of 12 without any score being 12?','Three counts rounds. Twelve counts points per round. Try making three equal piles.'],
+why:'Three equal shares of twelve need thirty-six points. The scores might all be different.'},
+{name:'The missing round',facts:['The mean for 3 rounds is 12 points.','Round 1 scored 9. Round 2 scored 14.'],ask:'How many points did round 3 score?',simple:['Three scores must add up to 36.','Two scores are 9 and 14.'],alt:'What number completes 9 + 14 + □ = 36?',unit:'points',key:13,
+hint:'Build the total from the mean. Take away both scores you know. Try putting your result back into the total.',
+miss:{12:'Twelve is the mean. Try adding it to 9 and 14. Does that give the total you need?',23:'That is the sum of the first two rounds. What is still missing?',36:'That is the total. The first two rounds used some of it.',14:'Check the total of 9, 14 and 14 against three equal shares of 12.'},
+next:'The first two scores add to 23. Count from 23 up to 36.',why:'The total is 36 points. You already have 23. The missing score is 13. Check by adding 9, 14 and 13.'}
+];
+const navy='#163c43',mint='#bde8d9',gold='#ffd474',white='#fffefa',coral='#ff9978';
+const rect=(x,y,w,h,fill=mint,r=5)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" rx="'+r+'" stroke="'+navy+'" stroke-width="1.6"/>';
+const txt=(x,y,s,c='')=>'<text text-anchor="middle" x="'+x+'" y="'+y+'" class="'+c+'">'+s+'</text>';
+const path=(d,fill=gold)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+navy+'" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>';
+const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="'+navy+'" stroke-width="1.6"/>';
+const shape=(x,y,bolt,scale=1)=>'<g transform="translate('+x+' '+y+') scale('+scale+')">'+(bolt?path('M-3 -15L-11 2H-2L-6 15L12 -4H2L7 -15Z',gold):path('M0 -14L4 -5L14 -4L7 3L9 13L0 8L-9 13L-7 3L-14 -4L-4 -5Z',mint))+'</g>';
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+function art(i){
+ let s=i<2?'<g transform="rotate(-9 55 42)">'+rect(12,14,86,56,gold,9)+rect(12,26,86,10,navy,0)+rect(20,48,26,11,white,3)+dot(79,53,9,coral)+dot(88,53,9,mint)+'</g>':i<4?dot(53,41,36,gold)+dot(53,41,28,white)+shape(53,41,true,1.45)+shape(91,21,false,.85):rect(10,8,88,63,mint,11)+rect(18,15,72,39,navy)+path('M49 21H66V27H60V34Q60 39 55 40V44H62V48H43V44H50V40Q44 38 44 32V21Z')+dot(78,62,4,coral)+dot(88,62,4,gold);
+ return '<svg class="art" viewBox="0 0 110 82" aria-hidden="true">'+s+'</svg>'
+}
+function picture(i){
+ let s='',h=140,alt='';
+ if(i===0||i===1){
+  const total=i===0?23:25,w=320*5/total;
+  s=txt(180,22,'$'+total+' in all')+path('M20 39V32H340V39','none')+rect(20,46,w,47,gold,0)+rect(20+w,46,320-w,47,mint,0)+txt(20+w/2,76,'$5')+txt(180+w/2,76,'?')+txt(20+w/2,116,'Card','mini')+txt(180+w/2,116,'Money for games','mini');
+  alt='One bar of '+total+' dollars split into five for the card and the amount left for games.';
+  if(i===1){h=180;s+=rect(93,131,46,36,white)+txt(116,155,'$3')+rect(148,131,46,36,white)+txt(171,155,'$3')+txt(211,154,'…')+txt(274,154,'$3 each','mini')}
+ }else if(i<=3){
+  const n=i===2?2:4;h=i===2?141:200;
+  s=txt(180,22,i===2?'Two matching groups':'20 spaces in all');
+  s+=repeat(n,k=>{const y=49+k*40;return txt(56,y+6,'Group '+(k+1),'mini')+rect(100,y-18,215,36,'#f1f5ed',8)+repeat(5,j=>shape(124+j*42,y,j<2,.92))});
+  alt=n+' groups, each with two yellow bolts and three mint stars.'
+ }else{
+  s=txt(180,20,'Equal shares')+repeat(3,k=>rect(26+k*104,32,100,36,mint,3)+txt(76+k*104,56,'12'));
+  if(i===4){s+=path('M26 78V86H334V78','none')+txt(180,113,'Total points?');alt='Three equal shares of twelve with the total missing.'}
+  else{h=165;s+=txt(180,98,'Actual scores')+rect(26,109,77,38,gold,3)+rect(103,109,120,38,coral,3)+rect(223,109,111,38,white,3)+txt(64,135,'9')+txt(163,135,'14')+txt(278,135,'?');alt='Equal scores of twelve, twelve and twelve give the same total as nine, fourteen and the missing score.'}
+ }
+ return '<svg viewBox="0 0 360 '+h+'" role="img" aria-label="'+alt+'">'+s+'</svg>'
+}
+
+const storageKey='mathLab.day3.steps.v1';
+const empty=()=>items.map(()=>[[],0,0,-1,0,0,0,0]);
+const done=(p,j)=>p[0].at(-1)===items[j].key;
+const count=r=>r.filter(done).length;
+const hasData=()=>rows.some(p=>p[1]||p[4]||p[5]||p[6]);
+function validRows(r){
+ return Array.isArray(r)&&r.length===6&&r.every((p,j)=>{
+  if(!Array.isArray(p)||p.length!==8||!Array.isArray(p[0]))return false;
+  const [a,n,ms,t]=p;
+  return isCount(n)&&a.length===Math.min(n,12)&&a.every((x,k)=>isCount(x)&&x<(items[j].options?3:10000)&&(x!==items[j].key||k===a.length-1))
+   &&isCount(ms)&&(n?isCount(t)&&t<=ms:t===-1)&&p.slice(4).every(isCount)&&p[7]<8
+ })
+}
+let rows=empty(),broken=false;
+function load(){
+ if(demo)return;
+ try{
+  const r=JSON.parse(localStorage.getItem(storageKey)??'null');
+  if(r!==null&&!validRows(r))throw Error();
+  rows=r||empty()
+ }catch{broken=true}
+}
+load();
+function packet(details){
+ const r=rows.map(([a,n,ms,t,...h])=>[a,n,Math.round(ms/1000),t<0?-1:Math.round(t/1000),...h]);
+ return [count(r),r.filter((p,j)=>p[0][0]===items[j].key).length,r.filter(p=>p[1]).length,details?r:null]
+}
+function validPacket(v,details){
+ if(!Array.isArray(v)||v.length!==4||!v.slice(0,3).every(isCount)||v[1]>v[0]||v[0]>v[2]||v[2]>6)return false;
+ const r=v[3];
+ return details?validRows(r)&&count(r)===v[0]&&r.filter((p,j)=>p[0][0]===items[j].key).length===v[1]&&r.filter(p=>p[1]).length===v[2]:r===null
+}
+function report(v){
+ const title='<div class="tag">Day 3 · Arcade afternoon</div>';
+ if(!v)return title+'<p class="sub">No Day 3 update received yet.</p>';
+ const [solved,first,tried,r]=v;
+ return title+'<div class="metrics"><div><span>Questions solved</span><strong>'+solved+' / 6</strong></div><div><span>First try</span><strong>'+(tried?first+' / '+tried:'—')+'</strong></div></div>'+
+ (r?r.map((p,j)=>{
+ const q=items[j],[a,n,sec,t,pics,voice,words,mask]=p;
+ const fmt=x=>q.options?q.options[x]:String(x);
+ const status=!n?'No answer yet':!done(p,j)?'Still working':n===1?'First try':'Corrected';
+ const hint=n&&a[0]!==q.key?(q.miss[a[0]]||q.hint):'';
+ const aids=['picture','audio','rephrasing'].filter((_,k)=>mask&(1<<k)).join(', ');
+ return '<details class="trace"><summary>'+(j+1)+' · '+q.name+'<small>'+status+(n?' · '+n+(n===1?' try':' tries'):'')+'</small></summary><p>'+q.facts.join(' ')+' <b>'+q.ask+'</b></p>'+
+ (n?'<p>Responses · '+a.map((x,k)=>(k===11&&n>12?'… → ':'')+fmt(x)).join(' → ')+'</p><p>Answer · '+fmt(q.key)+'</p>':'')+
+ (hint?'<p><b>Try asking</b> · '+hint+'</p>':'')+
+ '<p class="sub">'+(t>=0?'First response after ~'+t+' s · ':'')+'Active ~'+sec+' s<br>Picture requests '+pics+' · Audio requests '+voice+' · Rephrases '+words+(aids?'<br>Before first response · '+aids:'')+'</p></details>'
+ }).join('')+'<p class="sub">First run only. The bonus is for exploration. Long paths show the first 11 responses and the last. Help can be used on a first try.</p>':'<p class="sub">Totals only · No answers shared.</p>')
+}
+function banner(){
+ const n=count(rows);
+ return '<button class="resume" id="day3">Day 3 · Arcade afternoon <span>'+(n===6?'✓ 6 of 6 · Bonus':n?'Continue · '+n+'/6':'Start · 6 questions')+' →</span></button>'
+}
+let i=0,paused=false,said=null,short=false,pic=false,solved=false,feedback='',draft='',tries=0,choice=-1,bonus=['','',''],replay=false,beat=0,active=0;
+function resetTime(){beat=active=performance.now()}
+function track(action=false){
+ if(screen!=='arcade'||paused||i>=6||replay||solved)return;
+ const now=performance.now(),p=rows[i];
+ p[2]=Math.min(999999999,p[2]+Math.round(Math.max(0,Math.min(active+75000,now)-beat)));
+ beat=now;if(action)active=now
+}
+function save(){
+ if(demo||replay)return;
+ if(!broken)try{
+   localStorage.setItem(storageKey,JSON.stringify(rows));queuePush();return
+ }catch{broken=true}
+ syncNote('Day 3 could not save. Keep this tab open.')
+}
+function help(k){
+ if(replay)return;
+ track(true);const p=rows[i];p[k]=Math.min(999999999,p[k]+1);
+ if(!p[1])p[7]|=1<<(k-4);save()
+}
+function record(n){
+ if(replay)return;
+ track(true);const p=rows[i];
+ if(!p[1])p[3]=p[2];
+ p[1]=Math.min(999999999,p[1]+1);
+ if(p[0].length===12)p[0].pop();p[0].push(n);save()
+}
+function leave(){
+ if(screen!=='arcade')return;
+ stop();if(i<6&&!solved&&!paused){if(!document.hidden)track();save()}
+}
+function open(){
+ exitStory();stopWatching();screen='arcade';notice();
+ if(!demo)history.replaceState(null,'',location.pathname+location.search+'#day3');
+ replay=false;paused=false;reset();i=rows.findIndex((p,j)=>!done(p,j));if(i<0)i=6;
+ if(i<6&&rows[i][1]){
+  tries=rows[i][1];choice=rows[i][0].at(-1);const q=items[i];
+  feedback=tries>1&&q.next?q.next:q.miss[choice]||q.hint;
+  if(!q.options)draft=String(choice);pic=tries>=2
+ }
+ screenBox.innerHTML='<div id="arcade"><div class="row"><b>Day 3</b><div id="track" class="track" style="flex:1" aria-hidden="true"></div><button class="small" id="pause">Pause</button></div><section id="stage"></section><div class="sub" id="dayScope"></div></div>';
+ $('pause').onclick=()=>{if(!paused){track();save()}paused=!paused;render()};
+ if(broken)syncNote('Day 3 storage unavailable. Keep this tab open.');
+ render()
+}
+function scope(){
+ if(screen==='arcade')$('dayScope').textContent=replay?'Replay · Your first run stays saved.':demo?'Preview only':device?(shareMode()==='details'?'Sharing submitted choices and numbers, time and help used. Change in Family.':'Sharing totals only. Change in Family.'):'Saved in this browser only.'
+}
+function stop(){
+ if(said&&synth){said=null;synth.cancel()}
+ if($('listen')){$('listen').textContent='▶ Listen to hint';$('listen').setAttribute('aria-pressed','false')}
+}
+function listen(){
+ if(said){stop();updateLabel();return}
+ help(5);const q=items[i],a=solved?q.why:feedback||q.hint;
+ const fallback=()=>{$('tip').textContent=a;$('voiceStatus').textContent='A local English voice is unavailable. You can read the hint here.'};
+ if(!synth||!window.SpeechSynthesisUtterance)return fallback();
+ let voices=synth.getVoices().filter(v=>v.localService&&/^en[-_]/i.test(v.lang));
+ if(!voices.length)return fallback();
+ let u=new SpeechSynthesisUtterance(a.replace(/\$(\d+)/g,'$1 dollars').replaceAll('+',' plus ').replaceAll('÷',' divided by '));
+ u.voice=voices.find(v=>v.lang==='en-US')||voices[0];u.rate=.91;u.lang=u.voice.lang;said=u;
+ $('listen').textContent='■ Stop audio';$('listen').setAttribute('aria-pressed','true');
+ u.onend=()=>{if(said===u){said=null;updateLabel()}};
+ u.onerror=()=>{if(said===u){said=null;updateLabel();fallback()}};
+ try{synth.speak(u)}catch{u.onerror()}
+}
+function updateLabel(){if($('listen')){$('listen').textContent=solved?'▶ Listen to explanation':'▶ Listen to hint';$('listen').setAttribute('aria-pressed','false')}}
+function reset(){short=pic=solved=false;feedback=draft='';tries=0;choice=-1}
+function openPage(s){
+ $('stage').innerHTML=s;$('stage').querySelector('h1').focus({preventScroll:true});window.scrollTo?.(0,0)
+}
+function label(s,title,k){return '<div class="top"><div><div class="kicker">'+s+'</div><h1 tabindex="-1">'+title+'</h1></div>'+art(k)+'</div>'}
+function words(){
+ const q=items[i];$('facts').innerHTML=(short?q.simple:q.facts).map(s=>'<p>'+s+'</p>').join('');
+ $('ask').textContent=short?q.alt:q.ask;$('words').textContent=short?'Original words':'Say it another way';$('words').setAttribute('aria-pressed',String(short));
+ $('pic').textContent=pic?'Hide picture':'Show picture';$('pic').setAttribute('aria-expanded',String(pic));$('picture').innerHTML=pic?picture(i):''
+}
+function numeric(s){return /^\d{1,4}$/.test(s.trim())?Number(s):null}
+function respond(n){
+ if(solved||paused)return;
+ stop();$('tip').textContent='';$('voiceStatus').textContent='';
+ const q=items[i];if(n===null){$('note').textContent='Enter a whole number. You can leave out the unit.';return}
+ record(n);tries++;choice=n;solved=n===q.key;
+ feedback=solved?q.why:tries>1&&q.next?q.next:q.miss[n]||q.hint;
+ if(solved){$('track').innerHTML=repeat(6,k=>'<i class="'+(k<=i?'past':'')+'"></i>')}else if(tries>=2){pic=true;words()}
+ showResult();
+ if(solved)$('next').focus();else if(!q.options)$('num').select?.()
+}
+function showResult(){
+ let q=items[i];$('note').textContent=feedback;$('note').className=solved?'note yes':'note';
+ if(q.options)q.options.forEach((_,k)=>{const el=$('opt'+k);el.disabled=solved;el.className=k===choice?(solved?'right':'again'):''});
+ else{$('num').disabled=solved;$('check').hidden=solved}
+ $('next').hidden=!solved;updateLabel()
+}
+function render(){
+ resetTime();scope();
+ stop();$('pause').hidden=i===6;$('pause').textContent=paused?'Resume':'Pause';
+ $('track').innerHTML=repeat(6,k=>'<i class="'+(k<i||k===i&&solved?'past':k===i?'now':'')+'"></i>');
+ if(paused){openPage(label('Take a break','Your place is here.',i)+'<div class="card"><p>Come back when you feel ready.</p></div><button id="go" class="primary">Back to my question</button>');$('go').onclick=()=>{paused=false;render()};return}
+ if(i===6){finish();return}
+ const q=items[i];
+ const answer=q.options?'<div class="options">'+q.options.map((a,k)=>'<button id="opt'+k+'"><b>'+['A','B','C'][k]+'</b>'+a+'</button>').join('')+'</div>':
+ '<form id="form" novalidate><div class="row"><input inputmode="numeric" type="text" autocomplete="off" id="num" maxlength="4" aria-label="Number of '+q.unit+'"><label for="num">'+q.unit+'</label><button id="check" class="primary">Check</button></div></form>';
+ openPage(label('Arcade afternoon · '+(i+1)+' of 6',q.name,i)+
+ '<div class="row tools"><button id="words">Say it another way</button><button id="pic" aria-controls="picture">Show picture</button><button id="listen">▶ Listen to hint</button></div>'+
+ '<div class="card question"><div id="facts"></div><div class="picture" id="picture"></div><h2 id="ask"></h2>'+answer+
+ '<div class="tip" id="tip"></div><div role="status" id="note" class="note"></div><div id="voiceStatus" role="status"></div></div>'+
+ '<div class="nav"><span class="sub">'+(q.options?'Choose one idea.':'A number is enough.')+'</span><button id="next" class="primary" hidden>'+(i===5?'Finish →':'Next →')+'</button></div>');
+ words();
+ if(q.options)q.options.forEach((_,k)=>$('opt'+k).onclick=()=>respond(k));
+ else{$('num').value=draft;$('num').oninput=e=>draft=e.target.value;$('form').onsubmit=e=>{e.preventDefault();draft=$('num').value;respond(numeric(draft))}}
+ $('pic').onclick=()=>{pic=!pic;if(pic)help(4);words()};$('words').onclick=()=>{stop();updateLabel();short=!short;if(short)help(6);words()};
+ $('listen').onclick=listen;$('next').onclick=()=>{if(solved){i++;reset();render()}};
+ showResult()
+}
+function finish(){
+ openPage(label('Day 3 · All six complete','Nice work. You can stop here.',5)+
+ '<ul class="finishList"><li><b>✓</b> You separated the fee from the game money.</li><li><b>✓</b> You kept a pattern in the same ratio.</li><li><b>✓</b> You found a missing score from the mean.</li></ul>'+
+ '<details class="card"><summary style="cursor:pointer;font-weight:bold">Bonus · Can you beat the scoreboard?</summary><h2>Make a mean of 12.</h2><p>Pick three different whole numbers from 0 to 30. No score can be 12.</p>'+
+ '<form id="bonus"><div class="scores">'+repeat(3,k=>'<label>Round '+(k+1)+'<input inputmode="numeric" maxlength="2" id="score'+k+'"></label>')+'</div><div class="picture" id="bars"></div><button type="submit" class="primary">Test my scores</button></form><p id="test" role="status" class="note"></p></details>'+
+ '<div class="row end"><button class="small" id="replay">Play again · practice only</button><button class="small" id="backTopics">Topics</button></div>');
+ $('bonus').onsubmit=e=>{
+  e.preventDefault();let a=bonus.map((_,k)=>numeric($('score'+k).value)),msg='',ok=false;
+  const sum=a.reduce((s,x)=>s+x,0);
+  if(a.some(x=>x===null||x>30))msg='Give each round a whole number from 0 to 30.';
+  else if(new Set(a).size<3)msg='Try three different numbers.';
+  else if(a.includes(12))msg='Can you keep the same total without using 12?';
+  else if(sum!==36)msg='Your total is '+sum+'. Try '+(sum>36?'removing ':'adding ')+Math.abs(36-sum)+' points across your rounds.';
+  else{ok=true;msg='You did it! Your scores add to 36, so the mean is 12. Can you move one point between two rounds and keep all the rules?'}
+  $('test').textContent=msg;$('test').className='note'+(ok?' yes':'');
+  $('bars').innerHTML=a.some(x=>x===null||x>30)?'':'<svg role="img" aria-label="Your three scores compared to the target of twelve" viewBox="0 0 360 184">'+a.map((n,k)=>rect(20+98*k,147-n*4,64,n*4,k===1?gold:mint,1)+txt(52+98*k,171,String(n))).join('')+'<path d="M8 99H290" stroke="#94460e" stroke-width="2.5" stroke-dasharray="6 4"/>'+txt(321,105,'12')+'</svg>'
+ };
+ $('replay').onclick=()=>{i=0;replay=true;reset();render()};$('backTopics').onclick=()=>{if(!demo)resetHash();menu()}
+}
+
+return {open,leave,report,banner,hasData,validPacket,packet,scope,
+ visibility(){if(screen!=='arcade')return;if(document.hidden){track();save();stop();updateLabel()}else resetTime()},
+ pulse(){if(screen==='arcade'&&!document.hidden)track(true)},
+ storage(e){if(!demo&&e.key===storageKey){load();if(screen==='home')menu();else if(screen==='arcade'&&!replay&&!solved&&i<6&&done(rows[i],i))open()}}
+}
+})();
+
 function route(){
  if((location.hash==='#preview')!==demo){location.reload();return}
  if(location.hash.startsWith('#join.'))return promptPair(location.hash);
  if(location.hash==='#setup')return openSetup();
  if(location.hash==='#family')return showFamily();
+ if(location.hash==='#day3')return arcade.open();
  if(location.hash==='#game')chosenSet=2;if(location.hash==='#warmup')chosenSet=1;
  menu()
 }
 function showFamily(){if(owner&&relay&&!demo)openRemote();else family()}
 window.addEventListener('hashchange',route);
 window.addEventListener('online',queuePush);
-window.addEventListener('pagehide',()=>{if(device&&!demo)push()});
+window.addEventListener('pagehide',()=>{if(screen==='arcade')arcade.leave();if(device&&!demo)push()});
 window.addEventListener('storage',e=>{
- if(e.key===deviceKey||e.key===ownerKey||e.key===null){
-  if(demo)return;device=stored(deviceKey);owner=stored(ownerKey);lastPacket='';if(screen==='remote'||screen==='family')showFamily();
+ arcade.storage(e);if(e.key===deviceKey||e.key===ownerKey||e.key===null){
+  if(demo)return;device=stored(deviceKey);owner=stored(ownerKey);lastPacket='';arcade.scope();if(screen==='remote'||screen==='family')showFamily();
   if(!device)syncNote('');else syncNote(shareMode()==='details'?'Sharing question details with your family.':'Sharing totals only with your family.');if(screen==='home')menu()
  }
 });
