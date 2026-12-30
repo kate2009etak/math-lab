@@ -139,8 +139,8 @@ textarea{min-height:100px}
 
 #day3{margin-top:12px;margin-bottom:12px}#arcade #listen{background:#096156;color:white}#arcade .track{display:flex;flex-wrap:nowrap}#arcade #dayScope{margin-top:20px}#arcade .art{max-width:24%}#arcade .scores input{padding-inline:3px}#arcade .options button:disabled{opacity:.85}@media(max-width:490px){#arcade .art{width:72px}#arcade .tools button{padding:9px}#arcade h1{font-size:1.32em}#arcade .card{padding:15px}#arcade .row{gap:7px}}
 
-#day4{margin:14px 0 0;background:#095d54;border-color:#095d54;color:#fff}
-#day4:hover{background:#123f3a}
+#day5{margin:14px 0 0;background:#095d54;border-color:#095d54;color:#fff}
+#day5:hover{background:#123f3a}#day4{margin-top:10px}#arcade .track.day5{gap:3px}#arcade .track.day5 i{margin:0}#arcade .track.day5 i:nth-child(5n+6){margin-left:6px}
 #arcade .track.day4{gap:3px}#arcade .track.day4 i{margin:0}#arcade .track.day4 i:nth-child(5n+6){margin-left:6px}
 @media(max-width:530px){.resume span{display:block;float:none;font-size:.88em;margin-top:4px}}
 .thought{margin-top:18px;border-top:1px solid #d8e0d9;padding-top:14px}
@@ -515,7 +515,7 @@ function selectScope(scope){
  if(!d||d.token!==device?.token)return;
  try{
   const next={token:d.token,key:d.key,scope};retain(deviceKey,next);device=next;
-  lastPacket='';syncNote(fieldDay.hasData()||arcade.hasData()||historyList.some(r=>facts([r]).tried.length)?'Updating your sharing choice…':scope==='details'?'Question sharing is on.':'Sharing totals only.');
+  lastPacket='';syncNote(snowDay.hasData()||fieldDay.hasData()||arcade.hasData()||historyList.some(r=>facts([r]).tried.length)?'Updating your sharing choice…':scope==='details'?'Question sharing is on.':'Sharing totals only.');
   if(screen==='family')family();else menu();
   queuePush()
  }catch{syncNote('Could not save this choice. Try again in Family.')}
@@ -557,6 +557,7 @@ function packetFor(rows){
  if(shareMode()==='details'){v[0]=2;v.push(detailRows(rows))}
  if(arcade.hasData()){if(!v[7])v.push(null);v[0]=3;v.push(arcade.packet(!!v[7]))}
  if(fieldDay.hasData()){while(v.length<9)v.push(null);v[0]=4;v.push(fieldDay.packet(!!v[7]))}
+ if(snowDay.hasData()){while(v.length<10)v.push(null);v[0]=6;v.push(snowDay.packet(!!v[7]))}
  return v
 }
 function isMiss(p,n){return !!p?.[1]&&Number(p[0][0])!==question(n)[5]}
@@ -718,7 +719,7 @@ function menu(){
  let last=unfinished[0];
  let next=last?last.parts.findIndex((p,i)=>!p.answers.includes(topics[last.t][4][i][5])):0;
  const choices=[1,2].map(n=>'<button id="set'+n+'" aria-pressed="'+(n===chosenSet)+'">Set '+n+' · '+(n===1?'Warm-up':'Game day')+'</button>').join('');
- show('<div class="tag">Winter practice</div><div class="sets">'+choices+'</div>'+fieldDay.banner()+arcade.banner()+
+ show('<div class="tag">Winter practice</div><div class="sets">'+choices+'</div>'+snowDay.banner()+fieldDay.banner()+arcade.banner()+
  '<h1 tabindex="-1">'+(game?'Game day':'Pick a story.')+'</h1><p>'+(game?'Pick one story. What do you need to find out?':'One question at a time. Take a break whenever you want.')+'</p>'+
  (last?'<button class="resume" id="resume">Continue · '+topics[last.t][0]+' <span>Part '+(next+1)+' of 3 →</span></button>':'')+
  consentCard()+reviewPrompt()+'<div id="menu">'+list.map(i=>{const t=topics[i];return '<button id="t'+i+'">'+icon(i)+'<div>'+t[0]+'<span>'+t[1]+'</span>'+(unfinished.some(r=>r.t===i)?'<small>Continue →</small>':historyList.some(r=>r.t===i&&r.done)?'<small>✓ Practiced</small>':'')+'</div></button>'}).join('')+'</div>'+
@@ -726,7 +727,7 @@ function menu(){
  (!game&&finished===splitAt?'<button class="primary" id="goGame">Try Set 2 · Game day →</button>':'')+
  '<div class="footnote">Progress saves in this browser. Use the same browser profile each time. Open Family to review your progress.</div>');
  
- on('day3',arcade.open);on('day4',fieldDay.open);
+ on('day3',arcade.open);on('day4',fieldDay.open);on('day5',snowDay.open);
  if($('shareSteps'))on('shareSteps',()=>selectScope('details'));
  if($('onlyCounts'))on('onlyCounts',()=>selectScope('totals'));
  if($('quick'))on('quick',()=>startCheck(false));
@@ -804,7 +805,7 @@ function review(rows){
  let latest=topics.map((_,i)=>rows.find(r=>r.t===i));
  let priority=latest.filter(Boolean).filter(r=>facts([r]).all.some(p=>p.ask)).sort(newest)[0]||latest.filter(Boolean).filter(r=>!r.done||facts([r]).later.length).sort(newest)[0]||latest.filter(Boolean).sort(newest).pop();
  let cards=[['Active time',duration(a.ms)],['Stories finished',completed(summary)+' / '+topics.length],['First try',a.first.length+' / '+a.tried.length],['After retry',a.later.length]];
- $('stats').innerHTML=(!report&&range==='all'?localIdeas():'')+(!report&&range==='all'&&fieldDay.hasData()?fieldDay.report(fieldDay.packet(true)):'')+(!report&&range==='all'&&arcade.hasData()?arcade.report(arcade.packet(true)):'')+'<div class="tag">Sets 1 &amp; 2</div>'+'<div class="metrics">'+cards.map(([k,v])=>'<div><span>'+k+'</span><strong>'+v+'</strong></div>').join('')+'</div>'+
+ $('stats').innerHTML=(!report&&range==='all'?localIdeas():'')+(!report&&range==='all'&&snowDay.hasData()?snowDay.report(snowDay.packet(true)):'')+(!report&&range==='all'&&fieldDay.hasData()?fieldDay.report(fieldDay.packet(true)):'')+(!report&&range==='all'&&arcade.hasData()?arcade.report(arcade.packet(true)):'')+'<div class="tag">Sets 1 &amp; 2</div>'+'<div class="metrics">'+cards.map(([k,v])=>'<div><span>'+k+'</span><strong>'+v+'</strong></div>').join('')+'</div>'+
  '<p class="sub">'+a.tried.length+(a.tried.length===1?' question':' questions')+' attempted · '+(a.tried.length-a.first.length-a.later.length)+' still open · '+a.first.filter(p=>p.before).length+' first-try successes with help requested beforehand</p>'+
  '<div class="supports"><b>Support requests</b><br>Audio '+total(a.all,'listen')+' &nbsp; · &nbsp; Pictures '+total(a.all,'picture')+' &nbsp; · &nbsp; Rephrases '+total(a.all,'words')+'</div>'+
  (flags.length?'<div class="callout"><b>Questions to discuss</b>'+flags.map(p=>'<div>'+dateText(p.r.at)+' · '+topics[p.r.t][0]+' · Part '+(p.j+1)+'</div>').join('')+'</div>':'')+
@@ -960,6 +961,13 @@ function tally(rows){
  return [1,parts,Math.round(a.ms/60000),total(a.all,'picture'),total(a.all,'listen'),total(a.all,'words'),a.all.filter(p=>p.ask).length]
 }
 function verifyTotals(v){
+ if(Array.isArray(v)&&v[0]===6){
+  if(v.length!==11||!snowDay.validPacket(v[10],v[7]!==null))throw Error('Invalid Day 5 summary');
+  if(v[9]!==null)verifyTotals([4,...v.slice(1,10)]);
+  else if(v[8]!==null)verifyTotals([3,...v.slice(1,9)]);
+  else verifyTotals(v[7]===null?[1,...v.slice(1,7)]:[2,...v.slice(1,8)]);
+  return v
+ }
  if(Array.isArray(v)&&v[0]===4){
   if(v.length!==10||!fieldDay.validPacket(v[9],v[7]!==null))throw Error('Invalid Day 4 summary');
   if(v[8]!==null)verifyTotals([3,...v.slice(1,9)]);
@@ -977,7 +985,7 @@ function verifyTotals(v){
 const completed=v=>v[1].filter(p=>p[0]===3).length;
 const sumPart=(v,j)=>v[1].reduce((s,p)=>s+p[j],0);
 function summaryText(v){
- return (v[9]?'Day 4 · '+v[9][0]+'/15 solved\n':'')+(v[8]?'Day 3 · '+v[8][0]+'/6 solved\n':'')+'Math Lab · '+completed(v)+'/'+topics.length+' stories finished · '+sumPart(v,0)+'/'+(3*topics.length)+' questions solved · '+v[2]+' min (approx.)\n'+topics.map((t,i)=>t[0]+'  '+v[1][i][0]+'/3').join('\n')
+ return (v[10]?'Day 5 · '+v[10][0]+'/15 solved\n':'')+(v[9]?'Day 4 · '+v[9][0]+'/15 solved\n':'')+(v[8]?'Day 3 · '+v[8][0]+'/6 solved\n':'')+'Math Lab · '+completed(v)+'/'+topics.length+' stories finished · '+sumPart(v,0)+'/'+(3*topics.length)+' questions solved · '+v[2]+' min (approx.)\n'+topics.map((t,i)=>t[0]+'  '+v[1][i][0]+'/3').join('\n')
 }
 function renderTotals(v){
  verifyTotals(v);
@@ -994,7 +1002,7 @@ function renderTotals(v){
   '<div class="metrics"><div><span>Questions solved</span><strong>'+sum(0)+' / '+(3*n)+'</strong></div><div><span>First try</span><strong>'+(sum(2)?sum(1)+' / '+sum(2):'—')+'</strong></div></div>'+
   '<details><summary>Story details</summary>'+lines+'</details>'+familyReview(v[7],offset,end))
  }
- return ideaReview(v.ideas,true)+fieldDay.report(v[9])+arcade.report(v[8])+familyLead(v[7])+group(splitAt,topics.length,'Set 2 · Game day')+group(0,splitAt,'Set 1 · Warm-up')+
+ return ideaReview(v.ideas,true)+snowDay.report(v[10])+fieldDay.report(v[9])+arcade.report(v[8])+familyLead(v[7])+group(splitAt,topics.length,'Set 2 · Game day')+group(0,splitAt,'Set 1 · Warm-up')+
  '<p class="sub">Each story counts once. We use the most recent completed run, or the latest attempt if unfinished. First try includes questions solved with help.</p>'+
  '<h2>Across all attempts'+(old?' · Set 1':' · Sets 1 & 2')+'</h2><p>About '+mins+' min of practice · '+flags+' marked for discussion</p><p class="sub">Pictures '+pics+' · Audio '+audio+' · Rephrases '+words+'</p>'+(v[7]?'<p class="sub">Active time includes feedback and excludes long idle periods. First-choice timing is available for new questions. Long paths show the first 11 choices and the last. Quick checks are scored separately. Audio counts requests.</p>':'')
 }
@@ -1003,13 +1011,37 @@ async function aes(key){
  return crypto.subtle.importKey('raw',Uint8Array.from(key.match(/../g),s=>parseInt(s,16)),'AES-GCM',false,['encrypt','decrypt'])
 }
 // Fixed-width base36 keeps all 15 paths inside the existing encrypted relay limit.
+// Compact older three-choice paths when a new daily round is present.
+function packWinter(v){
+ const f=(x,n)=>x.toString(36).padStart(n,'0');
+ const trail=s=>f(parseInt(s||'0',3),4);
+ const details=v[7].map(p=>p&&trail(p[0])+f(p[1],2)+[p[2],p[3]+1,...p.slice(4,7)].map(x=>f(x,6)).join('')+p[7]+trail(p[8])+f(p[9],2));
+ const day=d=>d&&[...d.slice(0,3),d[3].map(([a,n,m,t,p,l,w,b])=>[n,m,t+1,p,l,w].map(x=>f(x,6)).join('')+b+a.map(x=>f(x,3)).join(''))];
+ return [...v.slice(0,7),details,...v.slice(8).map(day)]
+}
+function unpackWinter(v){
+ const num=x=>parseInt(x,36);
+ function trail(x,n){return n?num(x).toString(3).padStart(Math.min(n,12),'0'):''}
+ if(v.length!==11||v[7].length!==checks.length)throw Error();
+ v[7]=v[7].map(s=>{
+  if(s===null)return null;
+  if(typeof s!=='string'||!/^[0-9a-z]{36}[0-7][0-9a-z]{6}$/.test(s))throw Error();
+  const n=num(s.slice(4,6)),k=num(s.slice(41)),[m,t,p,l,w]=s.slice(6,36).match(/.{6}/g).map(num);
+  return [trail(s.slice(0,4),n),n,m,t-1,p,l,w,+s[36],trail(s.slice(37,41),k),k]
+ });
+ for(let i=8;i<11;i++)if(v[i])unpackDay([4,null,null,null,null,null,null,null,null,v[i]]);
+ return v
+}
+
 function packDay(v){
+ if(v[0]===6&&v[7])return packWinter(v);
  if(v[0]!==4||!v[9][3])return v;
  const fmt=(n,w)=>n.toString(36).padStart(w,'0');
  const paths=v[9][3].map(([a,n,m,t,p,l,w,b])=>[n,m,t+1,p,l,w].map(x=>fmt(x,6)).join('')+b+a.map(x=>fmt(x,3)).join(''));
  return [...v.slice(0,9),[...v[9].slice(0,3),paths]]
 }
 function unpackDay(v){
+ if(v?.[0]===6&&v[7])return unpackWinter(v);
  if(v?.[0]!==4||!v[9]?.[3])return v;
  v[9][3]=v[9][3].map(x=>{
   if(typeof x!=='string'||! /^[a-z0-9]{36}[0-7](?:[a-z0-9]{3}){0,12}$/.test(x))throw Error();
@@ -1053,7 +1085,7 @@ async function api(path,token,data={}){
 let device=demo?null:stored(deviceKey),owner=demo?null:stored(ownerKey),busySync=false,again=false,lastPacket='',syncTimer=0,watchTimer=0,watchVersion=0;
 function syncNote(s){$('syncNote').textContent=s}
 function queuePush(){
- if(!relay||demo||!device||!localOK||(!historyList.length&&!arcade.hasData()&&!fieldDay.hasData())||stored(deviceKey)?.token!==device.token)return;
+ if(!relay||demo||!device||!localOK||(!historyList.length&&!arcade.hasData()&&!fieldDay.hasData()&&!snowDay.hasData())||stored(deviceKey)?.token!==device.token)return;
  clearTimeout(syncTimer);syncTimer=setTimeout(push,700)
 }
 async function push(){
@@ -1061,7 +1093,7 @@ async function push(){
  const d=device;
  if(!d||demo||!localOK||stored(deviceKey)?.token!==d.token)return;
  const v=packetFor(loadRows()),notes=syncIdeas(),stamp=JSON.stringify([v,notes]);
- if(!localOK||(!sumPart(v,2)&&!v[8]&&!v[9])||lastPacket===stamp)return;
+ if(!localOK||(!sumPart(v,2)&&!v[8]&&!v[9]&&!v[10])||lastPacket===stamp)return;
  busySync=true;
  try{
   const packet=await seal(v,d.key,notes);
@@ -1227,7 +1259,7 @@ function notesHere(){
  return rows
 }
 function validIdea(v){
- return Array.isArray(v)&&v.length===5&&typeof v[0]==='string'&&/^(day3|day4|set|quick)$/.test(v[0])&&isCount(v[1])&&v[1]<({day3:6,day4:15,set:45,quick:45})[v[0]]&&isCount(v[2])&&v[2]>0&&isCount(v[3])&&v[3]<10000&&typeof v[4]==='string'&&v[4].length>0&&v[4].length<=280
+ return Array.isArray(v)&&v.length===5&&typeof v[0]==='string'&&/^(day3|day4|day5|set|quick)$/.test(v[0])&&isCount(v[1])&&v[1]<({day3:6,day4:15,day5:15,set:45,quick:45})[v[0]]&&isCount(v[2])&&v[2]>0&&isCount(v[3])&&v[3]<10000&&typeof v[4]==='string'&&v[4].length>0&&v[4].length<=280
 }
 function keepIdea(v){
  if(!validIdea(v)||demo)return '';
@@ -1248,14 +1280,14 @@ function changeIdeaScope(on){
  }catch{return false}
 }
 function noteTitle(k,i){
- return k==='day4'?'Day 4 · '+fieldBank[i].name:k==='day3'?'Day 3 · '+arcade.itemName(i):k==='quick'?'Quick check · '+checks[i][0]:topics[Math.floor(i/3)][0]+' · Part '+(i%3+1)
+ return k==='day5'?'Day 5 · '+snowBank[i].name:k==='day4'?'Day 4 · '+fieldBank[i].name:k==='day3'?'Day 3 · '+arcade.itemName(i):k==='quick'?'Quick check · '+checks[i][0]:topics[Math.floor(i/3)][0]+' · Part '+(i%3+1)
 }
 function ideaReview(rows,remote){
  if(!rows?.length)return '';
  const safe=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
  return '<section class="ideas"><div class="tag">Recent ideas</div><p class="sub">'+(remote?'Latest shared thoughts that fit in the current update.':'Last 250 ideas in this browser.')+' Speech recognition can make mistakes.</p>'+
  rows.map(([k,i,n,x,s])=>{
-  const isChoice=k==='set'||k==='quick'||(k==='day4'?fieldBank[i].options:arcade.isChoice(i));
+  const isChoice=k==='set'||k==='quick'||(k==='day5'?snowBank[i].options:k==='day4'?fieldBank[i].options:arcade.isChoice(i));
   return '<details class="trace"><summary>'+safe(noteTitle(k,i))+' · Try '+n+' · '+(isChoice?'Choice '+(['A','B','C','D'][x]||'?'):'Answer '+x)+'</summary><p dir="auto">“'+safe(s)+'”</p></details>'
  }).join('')+'</section>'
 }
@@ -1311,6 +1343,12 @@ function startTalk({kind,number,choice,practice=false,hint,explain,suggest,quiet
  });
  function guideIdea(s){
   const a=s.toLowerCase();
+  if(kind==='day5'){
+   if(number<2&&/left|remainder|extra|round/.test(a))return number?'Who still needs a ride?':'Can a partly filled sled count as full?';
+   if(number===4&&/twelve|12|quarter/.test(a))return 'What does twelve count? How many of those pieces does one ski need?';
+   if(number===6&&/minus|subtract|negative/.test(a))return 'Start at the left end. How many jumps until zero? How many after zero?';
+   if(number===8&&/48|forty.eight/.test(a))return 'Does that cover one triangle or the whole sign?'
+  }
   if(kind==='day3'&&number===1){
    if(/(?:25|twenty[ -]?five)\s*(?:divided? by|over|÷|\/)\s*\$?(?:5|five)\b/.test(a))return 'What does the five dollars pay for — the card or one game?';
    if(/at most|round|seven|^7$/.test(a))return 'Try seven games. Can you pay for the games and the card?';
@@ -1538,11 +1576,29 @@ click('type',()=>{show('other',false);edit($('draft').value,source||'typed')});c
 }
 
 let activeDay;
-function dailyPractice(field){
-const length=field?15:6,day=field?'Day 4':'Day 3',tag=field?'Day 4 · Field day':'Day 3 · Arcade afternoon',anchor=field?'day4':'day3';
+const snowBank=[
+['Full sleds','19 riders are waiting.|Each sled has 4 seats.','How many sleds can you fill completely?','Put 4 people on each sled.|Count only sleds with no empty seats.','How many full groups of 4?','full sleds',4,'Fill one sled at a time. Can the last few riders fill a whole sled?','Four full sleds carry 16 riders. Can the rest fill one more?','Four sleds are full. Three riders are still waiting.',{5:'Five full sleds would need 20 riders. How many riders are here?',3:'Three riders are left. How many full sleds went first?',16:'That counts riders. How many sleds are they riding?'}],
+['Nobody waits','Same 19 riders. Same 4 seats per sled.|Everyone must ride at the same time.','What is the fewest number of sleds you need?','This time, a sled can have empty seats.|All 19 riders need seats.','How many sleds will take everyone?','sleds',5,'Imagine you send four sleds. Who is still waiting?','Four sleds carry 16. The last three riders also need a ride.','Five sleds give 20 seats. One seat can be empty.',{4:'Four sleds hold only 16. What could the other three riders ride?',3:'Three people still need a seat. Can they share one sled?',20:'That counts seats. How many sleds carry those seats?'}],
+['Cut the tape','You have 2 meters of tape.|Cut it into pieces that are ¼ meter long.','How many pieces do you get?','Each meter makes 4 equal pieces.','How many pieces from 2 meters?','pieces',8,'Draw two meter strips. Mark four equal parts on each.','Count all the quarter-meter pieces in both strips.','Each meter makes four quarters. Two meters make eight quarters.',{4:'That covers one meter. How many meters did you start with?',2:'Two is the number of meters. Each meter makes several pieces.'}],
+['Make a stripe','You have 2 meters of tape.|One stripe needs ¾ meter.','How many quarter-meter pieces make ONE stripe?','Think about just one stripe.|Each little piece is ¼ meter.','How many little pieces make ¾ meter?',['8 pieces','3 pieces','4 pieces'],1,'Say three quarters out loud. Which number tells you how many pieces?','Build one stripe by joining quarter-meter pieces.','Three pieces make three quarters of a meter. Eight pieces would use all the tape.',['Eight counts all the pieces. Zoom in on just one stripe.','','Four quarters would make a whole meter.']],
+['Mark the skis','You have 3 meters of tape.|One ski needs ¾ meter of tape.','How many skis can you mark?','Cut each meter into 4 quarters.|Use 3 quarters per ski.','How many groups of 3 quarters fit?','skis',4,'First count quarter-meter pieces. Then circle three pieces for each ski.','You have 12 quarters. How many groups of three can you make?','Twelve quarters make four groups of three. Four skis use exactly three meters.',{12:'Twelve counts quarter-meter pieces. How many pieces go on one ski?',3:'Three is the length in meters. Each ski needs less than a meter.',9:'Each meter holds four quarters. Each ski uses three of them.'}],
+['Back to zero','You walk from −4 to 0 on a number line.|Each step is 1 meter.','How many meters did you walk?','Follow the number line from −4 to 0.','How many gaps do you cross?','meters',4,'Count the jumps, not the dots. Distance is how far you move.','Walk from negative four to negative three. That counts as one jump. Keep going.','It takes four one-meter jumps to get to zero.',{5:'Five dots make how many gaps?',0:'Zero tells you where you ended. How far did you move?'}],
+['Across the bridge','A bridge starts at −4 and ends at 5 on a number line.|Each step is 1 meter.','How long is the bridge?','Walk from −4 to 0.|Then walk from 0 to 5.','How far did you walk in all?','meters',9,'Break your walk at zero. You walk both parts.','The first part is four meters. The second is five. Combine the lengths.','Four meters to zero and five more make nine meters.',{1:'One is the difference between the two distances to zero. You walk both distances.',8:'Count the jumps to zero. Then start counting again from zero to five.',10:'Count spaces between marks, not the marks.'}],
+['Which height?','A triangular sign has a 6 cm base.|One side goes straight up 8 cm.|The sloping side is 10 cm.','Which length is the height for that base?','The bottom edge is the base.|Look for a right angle with the bottom.','Which length goes straight up?',['10 cm','6 cm','8 cm'],2,'Imagine a book standing upright on a table. Find that square corner.','The height must meet the base at a right angle. Ignore the sloping edge.','The 8 cm side meets the base at a right angle. The 10 cm side slopes.',['The longest side slopes. Look for a square corner.','Six labels the bottom edge. Which edge goes up?','']],
+['Half a sign','A rectangular sign is 6 cm wide and 8 cm tall.|Cut it diagonally into two matching triangles.','What is the area of ONE triangle?','Find the area of the whole rectangle.|The two triangles share it equally.','How much area is in one half?','cm²',24,'Imagine putting the triangles back together. What is the area of the rectangle?','The rectangle covers 48 square centimeters. Split it into two equal areas.','Six times eight gives 48. One triangle covers half, or 24 square centimeters.',{48:'That covers both triangles. How much does one cover?',14:'Adding gives a length. Count rows of squares to find area.',28:'That measures the outside. We need the space inside.'}],
+['The missing height','A right triangle has an area of 20 cm².|Its base is 8 cm.','What is its height?','Make a matching copy to double the area.|The base stays 8 cm.','What height makes the doubled area?','cm',5,'Make a second copy of the triangle. What is the total area now?','Two copies cover 40 square centimeters. Eight times what number gives 40?','Double 20 to get 40. Divide by the base of eight to get a height of five.',{40:'That is the doubled area. Which height times eight gives that area?',4:'Try that height. Half of eight times four is 16. We need 20.',12:'Area counts squares. Start by doubling the area, not subtracting the base.'}],
+['Trail flags','For every 3 blue flags, there are 2 orange flags.|There are 30 flags in all.','How many flags are orange?','One group has 3 blue and 2 orange.|There are 30 flags of both colors together.','How many orange flags are in all the groups?','orange flags',12,'Count both colors in one group. How many full groups fit in 30?','There are six groups. Count two orange flags in each group.','Thirty divided by five gives six groups. Six pairs make twelve orange flags.',{6:'That counts groups. How many orange flags per group?',18:'That counts blue flags. What is left?',10:'Three counts just the blue flags. How many flags are in a whole group?'}],
+['One jump changes','Jump scores in order are 2, 4, 6, 8, 10.|The last score changes from 10 to 20.','What happens to the mean and the median?','Mean is the fair share.|Median is the middle score in order.','Which one gets bigger?',['Only the mean','Only the median','Both'],0,'Point to the middle score before and after. Then check whether the total changed.','The middle score stays six. The same five jumps now have a bigger total.','The mean rises from six to eight. The median stays six because the middle score stays put.',['','Does the middle score move? Which calculation uses the total?','The total goes up. Look again at the middle score.']],
+['Change the middle','Scores in order are 2, 4, 6, 8, 10.|Change the 6 to a 7.','What happens this time?','The new scores are 2, 4, 7, 8, 10.','Which gets bigger, the mean or the median?',['Only the median','Only the mean','Both'],2,'Check two things separately. What is in the middle? What happens to the total?','The middle number goes up one. The total also goes up one.','Both go up. The median rises by one. The mean rises by just one fifth.',['The middle changed. Does the total change too?','The mean increases. Read the third score in each row.','']],
+['Two lift passes','Pass A costs $12 once, plus $3 per ride.|Pass B costs $5 per ride with no starting fee.','After paying the fee, how much does A save on EACH ride?','Look only at the price of one extra ride.|Compare $3 with $5.','How much smaller is A’s price per ride?','dollars',2,'Put the starting fee aside for a moment. Compare one more ride on each pass.','Five dollars for a ride on B. Three dollars for a ride on A. Find the difference.','A saves two dollars per ride. That saving helps cover the starting fee.',{12:'Twelve is the fee you pay once. Compare just the ride prices.',8:'That adds both prices. How far apart are they?',3:'Three is the price on A. Compare it with B.'}],
+['When do they tie?','Pass A costs $12 once, plus $3 per ride.|Pass B costs $5 per ride with no starting fee.','At how many rides do the two passes cost the same?','A starts $12 behind.|Each ride closes the gap by $2.','How many rides close the whole gap?','rides',6,'Try a few rides. At each step, how much smaller does the gap get?','How many groups of two dollars make twelve dollars?','Six rides close the gap. A costs twelve plus eighteen dollars. B costs thirty dollars too.',{4:'Four rides cost $24 with A and $20 with B. Is the gap closed?',2:'Two is the saving per ride. How many such savings cover the fee?',30:'Thirty is the cost in dollars. How many rides did that buy?'}]
+].map(([name,f,ask,s,alt,type,key,hint,next,why,miss])=>({name,facts:f.split('|'),ask,simple:s.split('|'),alt,...(Array.isArray(type)?{options:type}:{unit:type}),key,hint,next,why,miss}));
+
+function dailyPractice(field,snow=false){
+const length=field?15:6,day=snow?'Day 5':field?'Day 4':'Day 3',tag=snow?'Day 5 · Snow park':field?'Day 4 · Field day':'Day 3 · Arcade afternoon',anchor=snow?'day5':field?'day4':'day3';
 
 // The first run is resumable. Optional replays never replace it.
-const items=field?fieldBank:[
+const items=snow?snowBank:field?fieldBank:[
 {name:'The game card',facts:['You spent $23 at the arcade.','That includes a one-time $5 card fee.','Each game cost $3.'],ask:'Which amount tells you what you spent on games alone?',simple:['The $23 paid for the card and the games.','The card cost $5.'],alt:'Which expression removes the card fee?',options:['$23 + $5','$23 − $5','$23 ÷ 3'],key:1,
 hint:'Imagine a receipt with two lines. Cover the card fee. Which part of the bill stays visible?',
 miss:['The fee is already in the total. Adding it would count it twice.','','Before dividing, check whether every dollar paid for games.'],
@@ -1576,10 +1632,48 @@ const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" strok
 const shape=(x,y,bolt,scale=1)=>'<g transform="translate('+x+' '+y+') scale('+scale+')">'+(bolt?path('M-3 -15L-11 2H-2L-6 15L12 -4H2L7 -15Z',gold):path('M0 -14L4 -5L14 -4L7 3L9 13L0 8L-9 13L-7 3L-14 -4L-4 -5Z',mint))+'</g>';
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
 function art(i){
+ if(snow)return '<svg class="art" viewBox="0 0 110 82" aria-hidden="true">'+dot(78,21,15,gold)+path('M4 69L42 8L67 48L80 29L106 69Z',mint)+path('M28 31L42 8L56 31L46 28L39 35L35 29Z',white)+rect(6,69,98,6,white,3)+'</svg>';
  if(field)i=i<5?1:i<10?4:2;
  let s=i<2?'<g transform="rotate(-9 55 42)">'+rect(12,14,86,56,gold,9)+rect(12,26,86,10,navy,0)+rect(20,48,26,11,white,3)+dot(79,53,9,coral)+dot(88,53,9,mint)+'</g>':i<4?dot(53,41,36,gold)+dot(53,41,28,white)+shape(53,41,true,1.45)+shape(91,21,false,.85):rect(10,8,88,63,mint,11)+rect(18,15,72,39,navy)+path('M49 21H66V27H60V34Q60 39 55 40V44H62V48H43V44H50V40Q44 38 44 32V21Z')+dot(78,62,4,coral)+dot(88,62,4,gold);
  return '<svg class="art" viewBox="0 0 110 82" aria-hidden="true">'+s+'</svg>'
 }
+function snowPicture(j){
+ const line=(x,y,a,b,c=navy,w=2)=>'<path d="M'+x+' '+y+' L'+a+' '+b+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"/>';
+ const row=(y,vals,col)=>vals.map((v,k)=>rect(18+k*66,y,59,32,col(k))+txt(47+k*66,y+22,v)).join('');
+ let s='',h=146;
+ if(j<2){
+  s=txt(180,23,'19 riders')+repeat(4,k=>rect(10+k*87,38,77,46,mint,12)+repeat(4,d=>dot(26+k*87+d*15,61,6,white)))+
+  repeat(3,k=>dot(119+k*18,114,7,gold))+txt(237,120,j?'Need a ride':'Left over')
+ }else if(j<5){
+  const count=j===4?3:2;
+  s=txt(180,24,'Each small piece is ¼ m')+repeat(count,k=>repeat(4,z=>rect(18+k*330/count+z*(330/count-8)/4,43,(330/count-8)/4-1,32,j===3&&k===0&&z<3?gold:mint,2))+txt(18+(k+.5)*330/count-4,96,'1 m','mini'))+txt(180,128,j===2?'How many pieces in all?':j===3?'Gold = one stripe':'Group 3 pieces for each ski.')
+ }else if(j<7){
+  const n=j===5?4:9,dx=288/n;
+  s=txt(180,22,'Each gap is 1 meter')+line(36,75,324,75)+repeat(n+1,k=>line(36+k*dx,67,36+k*dx,83)+txt(36+k*dx,106,String(k-4),'mini'))+
+  repeat(n,k=>'<path d="M'+(36+k*dx)+' 64 q '+dx/2+' -38 '+dx+' 0" fill="none" stroke="'+(k<4?'#087264':'#ae570c')+'" stroke-width="3"/>')+dot(36,75,5,gold)+dot(324,75,5,gold)+txt(180,135,'Count jumps, not dots.','mini')
+ }else if(j<10){
+  let w=j===9?160:90,x=180-w/2,t=16,b=j===9?116:136;
+  h=178;
+  if(j!==7)s=rect(x,t,w,b-t,gold,0);
+  s+=path('M'+x+' '+t+'V'+b+'H'+(x+w)+'Z',mint)+line(x+12,b,x+12,b-12)+line(x,b-12,x+12,b-12)+txt(180,b+25,j===9?'8 cm':'6 cm')+txt(x-36,(t+b)/2+6,j===9?'? cm':'8 cm');
+  s+=j===7?txt(235,70,'10 cm'):j===9?txt(150,99,'20 cm²','mini'):txt(260,55,'½','mini')
+ }else if(j===10){
+  s=txt(180,24,'One group')+repeat(5,k=>rect(38+58*k,42,49,38,k<3?'#9ed1fb':'#ffb461')+txt(62+58*k,67,k<3?'B':'O'))+txt(180,113,'How many groups make 30?','mini')
+ }else if(j<13){
+  s=txt(180,21,'Watch the middle and the total.')+row(35,[2,4,6,8,10],k=>k===2?gold:white)+row(87,j===11?[2,4,6,8,20]:[2,4,7,8,10],k=>k===2?gold:mint)
+ }else if(j===13){
+  s=txt(180,22,'One more ride')+txt(36,62,'A')+txt(36,112,'B')+repeat(3,k=>rect(68+48*k,37,42,33,mint)+txt(89+48*k,60,'$1','mini'))+repeat(5,k=>rect(68+48*k,87,42,33,k<3?mint:gold)+txt(89+48*k,110,'$1','mini'))
+ }else{
+  s=txt(180,21,'Compare both costs')+row(32,['Rides','0','1','2','…'],()=>white)+row(67,['A','$12','$15','$18','?'],()=>mint)+row(102,['B','$0','$5','$10','?'],()=>gold)
+ }
+ return '<svg role="img" aria-label="'+items[j].simple.join(' ')+'" viewBox="0 0 360 '+h+'">'+s+'</svg>'
+}
+function snowFinish(){
+ openPage(label('Day 5 · 15 of 15','You made it to the lodge!',14)+'<div class="card"><p>You decided when to count leftovers and when to make room for them.</p></div><details class="card"><summary>Bonus · Invent a lift pass</summary><p>Pass A costs a fee plus $3 per ride. Pass B costs $5 per ride.</p><h2>What starting fee makes them tie at 9 rides?</h2><form id="snowForm"><div class="row"><label for="fee">Fee in dollars</label><input id="fee" inputmode="numeric" maxlength="4"><button class="primary">Test</button></div></form><p class="note" id="testFee" role="status"></p></details><div class="row end"><button id="backTopics">Topics</button><button id="replay">Play again · practice only</button></div>');
+ $('snowForm').onsubmit=e=>{e.preventDefault();const x=numeric($('fee').value);$('testFee').textContent=x===null?'Enter a whole number.':x===18?'Both cost $45. Which would you choose for ten rides?':'A costs $'+(x+27)+'. B costs $45. Try a '+(x>18?'smaller':'larger')+' fee.'};
+ $('backTopics').onclick=()=>{if(!demo)resetHash();menu()};$('replay').onclick=()=>{i=0;replay=true;reset();render()}
+}
+
 function fieldPicture(j){
  const bar=(x,y,w,label,color=mint)=>rect(x,y,w,38,color,5)+txt(x+w/2,y+25,label);
  const row=(y,labels,colors=[])=>labels.map((a,k)=>bar(10+340*k/labels.length,y,340/labels.length-4,a,colors[k]||mint)).join('');
@@ -1605,16 +1699,18 @@ function fieldPicture(j){
 }
 function checkpoint(){
  stop();paused=true;$('pause').hidden=true;
- openPage(label('Day 4 · '+i+' of 15',i===5?'Budget round complete.':'Scoreboard complete.',i-1)+'<div class="card"><p>'+(i===5?'You checked what each number counts.':'You tested what an average can tell you.')+'</p><p>Take a break or try five more.</p></div><div class="row"><button id="later">Back to topics</button><button id="more" class="primary">Next 5 →</button></div>');
+ openPage(label(day+' · '+i+' of 15',snow?(i===5?'Gear packed!':'Trail marked!'):i===5?'Budget round complete.':'Scoreboard complete.',i-1)+'<div class="card"><p>'+(snow?(i===5?'You counted pieces and whole groups.':'You measured distance and area.'):i===5?'You checked what each number counts.':'You tested what an average can tell you.')+'</p><p>Take a break or try five more.</p></div><div class="row"><button id="later">Back to topics</button><button id="more" class="primary">Next 5 →</button></div>');
  $('later').onclick=()=>{if(!demo)resetHash();menu()};$('more').onclick=()=>{paused=false;render()}
 }
 function fieldFinish(){
- openPage(label('Day 4 · 15 of 15','You finished all three rounds!',14)+'<div class="card"><p>You checked a budget, tested a claim about scores and compared two deals.</p></div><details class="card"><summary>Bonus · Make your own deal</summary><p>Plan A costs $8 to join and $2 per visit. Plan B costs $4 per visit.</p><h2>Can you change just the joining fee so the plans tie at 6 visits?</h2><form id="dealForm"><div class="row"><label for="deal">Fee in dollars</label><input id="deal" inputmode="numeric" maxlength="4" autocomplete="off"><button class="primary">Test</button></div></form><p id="dealNote" class="note" role="status"></p></details><div class="row end"><button id="backTopics">Topics</button><button id="replay">Play again · practice only</button></div>');
+ openPage(label('Day 4 · 15 of 15','You finished all three rounds!',14)+'<div class="card"><p>You checked a budget, tested a claim about scores and compared two deals.</p></div><details class="card"><summary>Bonus · Make your own deal</summary><p>Plan A costs $8 to join and $2 per visit. Plan B costs $4 per visit.</p><h2>Can you change just the joining fee so the plans tie at 6 visits?</h2><form id="dealForm"><div class="row"><label for="deal">Fee in dollars</label><input id="deal" inputmode="numeric" maxlength="4" autocomplete="off"><button class="primary">Test</button></div></form><p id="dealNote" class="note" role="status"></p></details><div class="row end"><button id="go5" class="primary">Try Day 5 →</button><button id="backTopics">Topics</button><button id="replay">Play again · practice only</button></div>');
+ $('go5').onclick=snowDay.open;
  $('dealForm').onsubmit=e=>{e.preventDefault();let v=numeric($('deal').value);$('dealNote').textContent=v===null?'Use a whole number.':v===12?'Yes! Both plans cost $24. Try predicting which costs less at 7 visits.':'At 6 visits, A costs $'+(v+12)+' and B costs $24. Try a '+(v>12?'smaller':'larger')+' fee.'};
  $('backTopics').onclick=()=>{if(!demo)resetHash();menu()};$('replay').onclick=()=>{i=0;replay=true;reset();render()}
 }
 
 function picture(i){
+ if(snow)return snowPicture(i);
  if(field)return fieldPicture(i);
  let s='',h=140,alt='';
  if(i===0||i===1){
@@ -1681,18 +1777,19 @@ function report(v){
  return '<details class="trace"><summary>'+(j+1)+' · '+q.name+'<small>'+status+(n?' · '+n+(n===1?' try':' tries'):'')+'</small></summary><p>'+q.facts.join(' ')+' <b>'+q.ask+'</b></p>'+
  (n?'<p>Responses · '+a.map((x,k)=>(k===11&&n>12?'… → ':'')+fmt(x)).join(' → ')+'</p><p>Answer · '+fmt(q.key)+'</p>':'')+
  (hint?'<p><b>Try asking</b> · '+hint+'</p>':'')+
- '<p class="sub">'+(t>=0?'First response after ~'+t+' s · ':'')+'Active ~'+sec+' s<br>Picture requests '+pics+' · Audio requests '+voice+' · Rephrases '+words+(aids?'<br>Before first response · '+aids:'')+'</p></details>'
+ '<p class="sub">'+(t>=0?'First response after ~'+t+' s · ':'')+'Active ~'+sec+' s<br>Picture requests '+pics+' · Audio requests '+voice+' · Rephrases '+words+(snow&&([7,8].includes(j)||n>1)?'<br>Diagram also shown automatically.':'')+(aids?'<br>Before first response · '+aids:'')+'</p></details>'
  }).join('')+'<p class="sub">First run only. The bonus is for exploration. Long paths show the first 11 responses and the last. Help can be used on a first try.</p>':'<p class="sub">Totals only · No answers shared.</p>')
 }
 function banner(){
  const n=count(rows);
+ if(snow)return '<button class="resume" id="day5">Day 5 · Snow park <span>'+(n===length?'✓ 15 of 15 · Bonus':n?'Continue · '+n+'/15':'Start · 3 rounds of 5')+' →</span></button>';
  if(field)return '<button class="resume" id="day4">Day 4 · Field day <span>'+(n===length?'✓ 15 of 15 · Bonus':n?'Continue · '+n+'/15':'Start · 3 rounds of 5')+' →</span></button>';
  return '<button class="resume" id="day3">Day 3 · Arcade afternoon <span>'+(n===6?'✓ 6 of 6 · Bonus':n?'Continue · '+n+'/6':'Start · 6 questions')+' →</span></button>'
 }
 let i=0,paused=false,said=null,short=false,pic=false,solved=false,feedback='',draft='',tries=0,choice=-1,bonus=['','',''],replay=false,beat=0,active=0;
 function resetTime(){beat=active=performance.now()}
 function track(action=false){
- if(screen!=='arcade'||activeDay!==(field?fieldDay:arcade)||paused||i>=length||replay||solved)return;
+ if(screen!=='arcade'||activeDay!==(snow?snowDay:field?fieldDay:arcade)||paused||i>=length||replay||solved)return;
  const now=performance.now(),p=rows[i];
  p[2]=Math.min(999999999,p[2]+Math.round(Math.max(0,Math.min(active+75000,now)-beat)));
  beat=now;if(action)active=now
@@ -1717,17 +1814,18 @@ function record(n){
  if(p[0].length===12)p[0].pop();p[0].push(n);save()
 }
 function leave(){
- if(screen!=='arcade'||activeDay!==(field?fieldDay:arcade))return;
+ if(screen!=='arcade'||activeDay!==(snow?snowDay:field?fieldDay:arcade))return;
  stop();if(i<length&&!solved&&!paused){if(!document.hidden)track();save()}
 }
 function open(){
- exitStory();stopWatching();activeDay=field?fieldDay:arcade;screen='arcade';notice();
+ exitStory();stopWatching();activeDay=snow?snowDay:field?fieldDay:arcade;screen='arcade';notice();
  if(!demo)history.replaceState(null,'',location.pathname+location.search+'#'+anchor);
  replay=false;paused=false;reset();i=rows.findIndex((p,j)=>!done(p,j));if(i<0)i=length;
+ if(snow&&[7,8].includes(i))pic=true;
  if(i<length&&rows[i][1]){
   tries=rows[i][1];choice=rows[i][0].at(-1);const q=items[i];
   feedback=tries>1&&q.next?q.next:q.miss[choice]||q.hint;
-  if(!q.options)draft=String(choice);pic=tries>=2
+  if(!q.options)draft=String(choice);pic=snow||tries>=2
  }
  screenBox.innerHTML='<div id="arcade"><div class="row"><b>'+day+'</b><div id="track" class="track '+anchor+'" style="flex:1" aria-hidden="true"></div><button class="small" id="pause">Pause</button></div><section id="stage"></section><div class="sub" id="dayScope"></div></div>';
  $('pause').onclick=()=>{if(!paused){track();save()}paused=!paused;render()};
@@ -1735,7 +1833,7 @@ function open(){
  render()
 }
 function scope(){
- if(screen==='arcade'&&activeDay===(field?fieldDay:arcade))$('dayScope').textContent=replay?'Replay · Your first run stays saved.':demo?'Preview only':device?(shareMode()==='details'?'Sharing answers, time and help used. Idea text has its own setting.':'Sharing totals only. Change in Family.'):'Saved in this browser only.'
+ if(screen==='arcade'&&activeDay===(snow?snowDay:field?fieldDay:arcade))$('dayScope').textContent=replay?'Replay · Your first run stays saved.':demo?'Preview only':device?(shareMode()==='details'?'Sharing answers, time and help used. Idea text has its own setting.':'Sharing totals only. Change in Family.'):'Saved in this browser only.'
 }
 function stop(){
  if(said&&synth){said=null;synth.cancel()}
@@ -1775,6 +1873,7 @@ function respond(n){
  const q=items[i];if(n===null){$('note').textContent='Enter a whole number. You can leave out the unit.';return}
  record(n);tries++;choice=n;solved=n===q.key;talk?.submitted(n,tries,solved);
  feedback=solved?q.why:tries>1&&q.next?q.next:q.miss[n]||q.hint;
+ if(!solved&&snow&&!pic){pic=true;words()}
  if(solved){$('track').innerHTML=repeat(length,k=>'<i class="'+(k<=i?'past':'')+'"></i>')}else if(tries>=2){pic=true;words()}
  showResult();
  if(solved)$('next').focus();else if(!q.options)$('num').select?.()
@@ -1794,7 +1893,7 @@ function render(){
  const q=items[i];
  const answer=q.options?'<div class="options">'+q.options.map((a,k)=>'<button id="opt'+k+'"><b>'+['A','B','C'][k]+'</b>'+a+'</button>').join('')+'</div>':
  '<form id="form" novalidate><div class="row"><input inputmode="numeric" type="text" autocomplete="off" id="num" maxlength="4" aria-label="Number of '+q.unit+'"><label for="num">'+q.unit+'</label><button id="check" class="primary">Check</button></div></form>';
- openPage(label(field?['Budget','Scoreboard','Field challenges'][Math.floor(i/5)]+' · Round '+(1+Math.floor(i/5))+'/3 · '+(1+i%5)+' of 5':'Arcade afternoon · '+(i+1)+' of 6',q.name,i)+
+ openPage(label(field?(snow?['Pack the gear','Mark the trail','Ski club']:['Budget','Scoreboard','Field challenges'])[Math.floor(i/5)]+' · Round '+(1+Math.floor(i/5))+'/3 · '+(1+i%5)+' of 5':'Arcade afternoon · '+(i+1)+' of 6',q.name,i)+
  '<div class="row tools"><button id="words">Say it another way</button><button id="pic" aria-controls="picture">Show picture</button><button id="listen">▶ Listen to hint</button></div>'+
  '<div class="card question"><div id="facts"></div><div class="picture" id="picture"></div><h2 id="ask"></h2>'+answer+
  '<div class="tip" id="tip"></div><div role="status" id="note" class="note"></div><div id="voiceStatus" role="status"></div>'+talkMarkup()+'</div>'+
@@ -1807,10 +1906,11 @@ function render(){
  if(q.options)q.options.forEach((_,k)=>$('opt'+k).onclick=()=>respond(k));
  else{$('num').value=draft;$('num').oninput=e=>draft=e.target.value;$('form').onsubmit=e=>{e.preventDefault();draft=$('num').value;respond(numeric(draft))}}
  $('pic').onclick=()=>{pic=!pic;if(pic)help(4);words()};$('words').onclick=()=>{stop();updateLabel();short=!short;if(short)help(6);words()};
- $('listen').onclick=listen;$('next').onclick=()=>{if(solved){i++;reset();if(field&&i<length&&i%5===0)checkpoint();else render()}};
+ $('listen').onclick=listen;$('next').onclick=()=>{if(solved){i++;reset();if(snow&&[7,8].includes(i))pic=true;if(field&&i<length&&i%5===0)checkpoint();else render()}};
  showResult()
 }
 function finish(){
+ if(snow)return snowFinish();
  if(field)return fieldFinish();
  openPage(label('Day 3 · All six complete','Nice work. You can stop here.',5)+
  '<ul class="finishList"><li><b>✓</b> You separated the fee from the game money.</li><li><b>✓</b> You kept a pattern in the same ratio.</li><li><b>✓</b> You found a missing score from the mean.</li></ul>'+
@@ -1833,18 +1933,19 @@ function finish(){
 }
 
 return {itemName:j=>items[j].name,isChoice:j=>!!items[j].options,open,leave,report,banner,hasData,validPacket,packet,scope,
- visibility(){if(screen!=='arcade'||activeDay!==(field?fieldDay:arcade))return;if(document.hidden){track();save();stop();updateLabel()}else resetTime()},
- pulse(){if(screen==='arcade'&&activeDay===(field?fieldDay:arcade)&&!document.hidden)track(true)},
- storage(e){if(!demo&&e.key===storageKey){load();if(screen==='home')menu();else if(screen==='arcade'&&activeDay===(field?fieldDay:arcade)&&!replay&&!solved&&i<length&&done(rows[i],i))open()}}
+ visibility(){if(screen!=='arcade'||activeDay!==(snow?snowDay:field?fieldDay:arcade))return;if(document.hidden){track();save();stop();updateLabel()}else resetTime()},
+ pulse(){if(screen==='arcade'&&activeDay===(snow?snowDay:field?fieldDay:arcade)&&!document.hidden)track(true)},
+ storage(e){if(!demo&&e.key===storageKey){load();if(screen==='home')menu();else if(screen==='arcade'&&activeDay===(snow?snowDay:field?fieldDay:arcade)&&!replay&&!solved&&i<length&&done(rows[i],i))open()}}
 }
 }
-const arcade=dailyPractice(false),fieldDay=dailyPractice(true);
+const arcade=dailyPractice(false),fieldDay=dailyPractice(true),snowDay=dailyPractice(true,true);
 
 function route(){
  if((location.hash==='#preview')!==demo){location.reload();return}
  if(location.hash.startsWith('#join.'))return promptPair(location.hash);
  if(location.hash==='#setup')return openSetup();
  if(location.hash==='#family')return showFamily();
+ if(location.hash==='#day5')return snowDay.open();
  if(location.hash==='#day4')return fieldDay.open();
  if(location.hash==='#day3')return arcade.open();
  if(location.hash==='#game')chosenSet=2;if(location.hash==='#warmup')chosenSet=1;
@@ -1855,7 +1956,7 @@ window.addEventListener('hashchange',route);
 window.addEventListener('online',queuePush);
 window.addEventListener('pagehide',()=>{endTalk();if(screen==='arcade')activeDay?.leave();if(device&&!demo)push()});
 window.addEventListener('storage',e=>{
- arcade.storage(e);fieldDay.storage(e);if(e.key===deviceKey||e.key===ownerKey||e.key===null){
+ arcade.storage(e);fieldDay.storage(e);snowDay.storage(e);if(e.key===deviceKey||e.key===ownerKey||e.key===null){
   if(demo)return;device=stored(deviceKey);owner=stored(ownerKey);talk?.scopeUI();lastPacket='';activeDay?.scope();if(screen==='remote'||screen==='family')showFamily();
   if(!device)syncNote('');else syncNote(shareMode()==='details'?'Sharing question details with your family.':'Sharing totals only with your family.');if(screen==='home')menu()
  }
